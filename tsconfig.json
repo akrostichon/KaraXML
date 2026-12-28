@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "verbatimModuleSyntax": true,
+    "noEmitOnError": true,
+    "declaration": true,
+    "rootDir": "packages/core/src",
+    "outDir": "packages/core/dist"
+  },
+  "include": [
+    "packages/core/src/**/*.ts"
+  ]
+}
