@@ -1,1 +1,1 @@
-Follow [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) for all changes.
+Read [AGENTS.md](../AGENTS.md) and follow the issue map in the [implementation playbook](../docs/playbooks/implement-issue.md). Use [CONTRIBUTING.md](../CONTRIBUTING.md) for checks and review. Keep each change small enough to verify independently.

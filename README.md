@@ -1,6 +1,10 @@
 # KML · Karaoke Markup Language
 
-KML pairs one local MP3 with a human-readable `.kml.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. The following conventions are draft decisions for the first prototype.
+KML pairs one local MP3 with a human-readable `.kml.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The design is ahead of the implementation. The current demo exercises a single interval. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
+
+## Working from an issue
+
+Read [AGENTS.md](AGENTS.md) and the [implementation playbook](docs/playbooks/implement-issue.md). The playbook maps every issue to its relevant documents. No chat history or local agent plugins are required.
 
 ## Delivery plan
 
@@ -17,34 +21,9 @@ GitHub issues own task status and dependencies. Phase numbers group outcomes. In
 | M6 | Offline ZIP works and 1.0 readiness is documented | [#16](https://github.com/akrostichon/kml/issues/16) [#17](https://github.com/akrostichon/kml/issues/17) |
 | M7 | Editor discovery after player feedback | [#18](https://github.com/akrostichon/kml/issues/18) |
 
-## Timing contract to prototype
+## Design references
 
-```xml
-<song version="0.1">
-  <tracks>
-    <track id="solo">
-      <line>
-        <word><syllable start="1000">Hel</syllable><syllable start="1250" end="1600">lo</syllable></word>
-      </line>
-      <line><syllable start="6000">Here we go!</syllable></line>
-    </track>
-  </tracks>
-</song>
-```
-
-A syllable is the smallest **timed text span** supplied by the author. A basic LRC line becomes one syllable. Inline timestamps split it into smaller spans. Words group spans when linguistic boundaries are known. Lines and words derive their bounds from children.
-
-- Use integer milliseconds from media start. Include the start and exclude the end.
-- An omitted end uses the next syllable start in the same track. For the last span use the MP3 duration. Without a known duration keep the final end unresolved until metadata arrives. Reject nonpositive resolved intervals.
-- In the example the first span ends at 1250 ms. The explicit end at 1600 ms creates a 4400 ms rest. Without it the second span would continue to 6000 ms. Preserve empty LRC timestamps as boundaries for the preceding span.
-- Measure rests across all tracks assigned to each voice, including shared parts. Render a shared part once.
-- A positive offset delays lyrics. A device correction of +100 ms samples the timeline at media time minus 100 ms. An editor shift adds 100 ms to explicit timestamps once. Never bake device settings into exported lyrics.
-
-## Architecture and maintenance
-
-- **spec/** owns the English XML contract, schema and examples. **fixtures/** holds original offline inputs, expected timelines and diagnostics. Keep accepted 1.x fixtures passing across compatible versions. Version packages independently.
-- **packages/core** separates XML adapters, validation and pure timeline lookup. **renderer** takes an injected clock and draws DOM text and markers. **player** adds standalone MP3 transport. Karamel owns its audio element and supplies its clock directly.
-- **converter** maps LRC to the shared model. **cli** owns filesystem access. **archive** is opt-in. Loose files and ZIP contents use the same schema.
-- Target zero runtime dependencies for core and rendering. Isolate justified adapters. Prefer native browser APIs, small npm workspaces and deterministic tests. Keep hardware measurements out of required CI.
-- Start with desktop Chromium, Firefox and Safari. Test mobile opportunistically. Smart TVs are best effort. Use declarative style defaults with user overrides. Disable network assets by default.
-- Scope excludes video sync, multiple audio stems, microphones, guide vocals, translations, phonetic tracks and voice toggles. Passage looping is deferred.
+- [Timing rules, XML example and synchronization tests](docs/timing.md)
+- [Lyrics, markers, pauses and duets](docs/rendering.md)
+- [Decision records](docs/decisions/README.md)
+- [Maintenance and compatibility](docs/maintenance.md)
