@@ -1,6 +1,6 @@
-# KML 0.1 XML specification
+# KaraXML 0.1 XML specification
 
-See the [XSD 1.0 schema](kml.xsd) and [conformance data](../../fixtures/0.1/README.md) for executable structural checks.
+See the [XSD 1.0 schema](kara.xsd) and [conformance data](../../fixtures/0.1/README.md) for executable structural checks.
 
 This draft defines the portable lyrics document for one local MP3. See the
 [glossary](../../docs/Glossary.md) for terminology and the
@@ -11,7 +11,7 @@ suffix and preserve earlier dots. The document contains no media URL.
 ## Document contract
 
 Use well-formed UTF-8 XML 1.0. All elements belong to the namespace
-`https://github.com/akrostichon/kml`. Compare expanded names, allowing any
+`https://github.com/akrostichon/KaraXML`. Compare expanded names, allowing any
 prefix. The namespace identifies the format and must never be fetched.
 Attributes below are unqualified. Names and values are case-sensitive.
 The root must declare `version="0.1"`. Reject missing or unsupported versions,
@@ -129,5 +129,5 @@ No audio file is needed to reproduce the interval calculations.
 | words | solo | lead | `ny` | 6200 | 6500 |
 | words | solo | lead | ` day!` | 6500 | 8000 |
 
-Codex authored the four XML examples and expected data for KML issue #5.
+Codex authored the four XML examples and expected data for KaraXML issue #5.
 These original fixtures are dedicated under [CC0 1.0](../../LICENSES/CC0-1.0.txt).

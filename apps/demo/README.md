@@ -18,7 +18,7 @@ Open [the demo](http://127.0.0.1:8000/apps/demo/) in a foreground tab with wired
 
 ## Fixture origin
 
-Codex created [the English count](clicks.kara.xml) and [the synthetic clicks](clicks.mp3) for KML issue #3 under [CC0 1.0](../../LICENSES/CC0-1.0.txt). No recordings were sampled. To regenerate the ten-second mono clip in an empty directory, optionally use FFmpeg with MP3 encoding support. FFmpeg is only needed for regeneration.
+Codex created [the English count](clicks.kara.xml) and [the synthetic clicks](clicks.mp3) for KaraXML issue #3 under [CC0 1.0](../../LICENSES/CC0-1.0.txt). No recordings were sampled. To regenerate the ten-second mono clip in an empty directory, optionally use FFmpeg with MP3 encoding support. FFmpeg is only needed for regeneration.
 
 ```sh
 ffmpeg -f lavfi -i "aevalsrc=if(between(t\,1\,8.02)\,if(lt(mod(t\,1)\,0.02)\,0.35*sin(2*PI*880*t)*exp(-200*mod(t\,1))\,0)\,0):s=44100:d=10" -b:a 64k clicks.mp3

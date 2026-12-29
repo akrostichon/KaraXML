@@ -1,5 +1,5 @@
 name: Bug
-description: Submit a KML bug report
+description: Submit a KaraXML bug report
 labels: [bug]
 body:
   - type: textarea

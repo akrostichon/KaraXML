@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-           xmlns:k="https://github.com/akrostichon/kml"
-           targetNamespace="https://github.com/akrostichon/kml"
+           xmlns:k="https://github.com/akrostichon/KaraXML"
+           targetNamespace="https://github.com/akrostichon/KaraXML"
            elementFormDefault="qualified" attributeFormDefault="unqualified"
            version="0.1">
   <!-- Lexical constraints only. ID uniqueness, reference targets, safe integer

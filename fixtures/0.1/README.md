@@ -1,7 +1,7 @@
-# KML 0.1 conformance data
+# KaraXML 0.1 conformance data
 
 Run `node --test spec/0.1/schema.test.mjs` after `npm ci`. The same tests
-run in CI through `npm run check`. The [XSD 1.0 schema](../../spec/0.1/kml.xsd)
+run in CI through `npm run check`. The [XSD 1.0 schema](../../spec/0.1/kara.xsd)
 checks the structure and lexical constraints of local, well-formed documents.
 It cannot enforce all [format rules](../../spec/0.1/README.md). XML safety,
 including rejection of DTDs and processing instructions, belongs to decoding.
@@ -33,6 +33,6 @@ The private click demo uses an earlier unversioned syntax outside this corpus.
 
 ## Origin
 
-Codex created the new XML and expected data for KML issue #6, including
+Codex created the new XML and expected data for KaraXML issue #6, including
 single-error variants of the original [line example](../../spec/0.1/examples/line.kara.xml).
 These fixtures are dedicated under [CC0 1.0](../../LICENSES/CC0-1.0.txt).
