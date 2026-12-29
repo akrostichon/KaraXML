@@ -9,9 +9,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "tsc",
-    "test": "node --test packages/core/test/*.test.mjs",
+    "typecheck": "tsc --noEmit && tsc -p apps/demo --noEmit",
+    "build": "tsc && tsc -p apps/demo",
+    "test": "node --test packages/core/test/*.test.mjs apps/demo/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {

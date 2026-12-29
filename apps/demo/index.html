@@ -1,19 +1,33 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>KML interval demo</title>
-<h1>KML interval demo</h1>
-<label>Time in milliseconds <input type="range" min="0" max="3000" value="1000"></label>
-<output></output>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KML · Click sync</title>
+<style>
+  body { max-width: 36rem; margin: 10vh auto; padding: 1rem; font: 1rem system-ui; }
+  audio { width: 100%; }
+  output { display: block; font-size: 4rem; text-align: center; background: #102747; color: #97ffe1; }
+  p { font-variant-numeric: tabular-nums; }
+</style>
+<h1>KML · Click sync</h1>
+<p>Each click starts a new number. Use the audio controls to play, pause or seek.</p>
+<output>—</output>
+<p id="status" role="status">Loading local fixtures…</p>
+<audio preload="auto"></audio>
+<fieldset disabled>
+  <legend>Playback</legend>
+  <button>Restart</button>
+  <label>Speed <select>
+    <option value="0.75">0.75×</option>
+    <option value="1" selected>1×</option>
+    <option value="1.25">1.25×</option>
+  </select></label>
+  <span id="time"></span>
+</fieldset>
 <script type="module">
-  import { isActiveAt } from '../../packages/core/dist/index.js';
-  const slider = document.querySelector('input');
-  function render() {
-    const ms = slider.valueAsNumber;
-    document.querySelector('output').value =
-      ms + ' ms · ' + (isActiveAt(1000, 2000, ms) ? 'active' : 'inactive');
-  }
-  slider.addEventListener('input', render);
-  render();
+  import { companionMp3Name, isActiveAt } from '../../packages/core/dist/index.js';
+  import { start } from './dist/demo.js';
+  const xml = 'clicks.kara.xml';
+  start(xml, companionMp3Name(xml), isActiveAt);
 </script>
 </html>

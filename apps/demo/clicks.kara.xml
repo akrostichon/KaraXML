@@ -1,0 +1,10 @@
+<song>
+  <syllable start="1000" end="2000">One</syllable>
+  <syllable start="2000" end="3000">Two</syllable>
+  <syllable start="3000" end="4000">Three</syllable>
+  <syllable start="4000" end="5000">Four</syllable>
+  <syllable start="5000" end="6000">Five</syllable>
+  <syllable start="6000" end="7000">Six</syllable>
+  <syllable start="7000" end="8000">Seven</syllable>
+  <syllable start="8000" end="9000">Eight</syllable>
+</song>
