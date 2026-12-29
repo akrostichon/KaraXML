@@ -2,7 +2,7 @@ type Clock = EventTarget & Pick<HTMLMediaElement, 'currentTime' | 'paused' | 'se
 
 export function follow(
   media: Clock,
-  renderAt: (ms: number) => void,
+  renderAt: (ms: number, frameMs?: number) => void,
   frames: Pick<Window, 'requestAnimationFrame' | 'cancelAnimationFrame'> = window
 ): () => void {
   const events = new AbortController();
@@ -14,11 +14,11 @@ export function follow(
     pending = undefined;
   }
 
-  function sample() {
+  function sample(frameMs?: number) {
     cancel();
     // Recover integer boundaries lost in the seconds round trip (e.g. 1.001).
     const ms = media.currentTime * 1000;
-    renderAt(Math.floor(ms + Number.EPSILON * ms));
+    renderAt(Math.floor(ms + Number.EPSILON * ms), frameMs);
     if (!media.paused && !media.seeking && !waiting) {
       pending = frames.requestAnimationFrame(sample);
     }
@@ -34,7 +34,7 @@ export function follow(
     media.addEventListener(name, update, { signal: events.signal });
   }
   if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', sample, { signal: events.signal });
+    document.addEventListener('visibilitychange', () => sample(), { signal: events.signal });
   }
   sample();
   return () => {
