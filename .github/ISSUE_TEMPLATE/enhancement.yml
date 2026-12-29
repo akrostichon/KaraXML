@@ -1,0 +1,14 @@
+name: Feature
+description: Submit a KML enhancement report
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Goal and scope
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria and tests
+    validations:
+      required: true

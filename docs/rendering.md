@@ -1,0 +1,21 @@
+# Rendering behavior
+
+Preserve the active text, upcoming line and singer identity across seeks. Text and timing are portable. A minimal third-party player may choose simpler visuals. The behavior below targets the reference renderer.
+
+## Layout and styles
+
+Apply defaults, document preferences, host settings and finally user overrides, in that order. Accept bounded colors, font choices, layout and marker preferences. Insert text as text nodes. Preserve Unicode clusters, punctuation, intentional spacing and writing direction. Never synthesize spaces between every pair of spans.
+
+Start with DOM text and CSS or SVG markers. Measure visible lines after fonts load. Invalidate on resize, font changes and layout changes. Avoid layout reads during ordinary animation frames. Exercise long lines, bidirectional text and 720p through 4K. Keep active and upcoming lyrics legible without relying solely on color.
+
+## Solo and rests
+
+Highlight the current span. For a basic LRC line this means the entire line. Anchor the marker to measured text. Compute movement and scrolling from absolute time. After a seek snap to the correct position. With reduced motion keep a static active indicator and suppress bouncing.
+
+For each voice, merge touching or overlapping occupied intervals across its tracks. Find the gap from the previous end or media start to the next start. With no upcoming cue there is no count-in. Start with a configurable minimum gap of 3000 ms and a lead-in of 3000 ms. For an eligible gap show a shrinking bar from max(gap start, next start minus lead-in) until the next onset. Allow disabling it. These are prototype defaults, not XML requirements.
+
+For the [timing example](timing.md), the 4400 ms rest qualifies. The bar is full at 3000 ms, half at 4500 ms and gone at 6000 ms. The 1000 ms intro is too short. Test gaps of 2999, 3000 and 3001 ms and a seek halfway through a rest.
+
+## Duet
+
+Use separate lanes, role labels, colors and independent markers. A singing in one lane must not cancel B's upcoming cue. A shared track references both voices. Render its text once, occupy both timelines and resume separate lanes at the next solo entries. Test alternating, simultaneous, shared and returning solo passages. Report unsupported voice counts and ambiguous conflicts clearly. Do not silently drop lyrics. The spec issue must establish the exact conflict rule.

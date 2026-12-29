@@ -1,0 +1,15 @@
+# Contributing
+
+Use Node.js 24 LTS with its bundled npm. From the repository root run `npm ci`, then `npm run check`. This typechecks, runs Node's built-in tests against TypeScript sources and builds browser ESM. After building, serve the repository locally (for example `python3 -m http.server 8000 --bind 127.0.0.1`) and open /apps/demo/. The cue is active from 1000 through 1999 ms.
+
+## Walk through a timing change
+
+1. Branch from main. Read the issue and the interval contract in README.md.
+2. In a clean worktree temporarily change the expected result for the ending cue at 100 ms to true. Run `npm test` and confirm a nonzero exit. Restore that assertion.
+3. For a real bug add the smallest reproducing case first. Test the millisecond before, at and after the boundary. Keep seeks independent of previous frames.
+4. Implement the fix and run the complete check. Update affected examples. Record compatibility decisions using docs/adr-template.md.
+5. Link the issue in the PR and include evidence for each applicable review item. Do not merge on a failing check.
+
+## Rights
+
+Submit only material you can license under the terms in LICENSE. Record authorship and source for each new fixture. Use original text and synthetic clicks. Keep commercial recordings and third-party lyrics out of the repository.
