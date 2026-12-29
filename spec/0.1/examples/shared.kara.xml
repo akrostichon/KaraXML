@@ -1,0 +1,17 @@
+<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+  <voices>
+    <voice id="a" label="North"/>
+    <voice id="b" label="South"/>
+  </voices>
+  <tracks>
+    <track id="call" voices="a">
+      <line><syllable start="500" end="2000">Ready?</syllable></line>
+    </track>
+    <track id="chorus" voices="a b">
+      <line><syllable start="2000" end="4000">Together!</syllable></line>
+    </track>
+    <track id="reply" voices="b">
+      <line><syllable start="4000">Again!</syllable></line>
+    </track>
+  </tracks>
+</song>

@@ -1,0 +1,16 @@
+<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+  <styles><style id="warm" color="#FFCC66" font="serif"/></styles>
+  <voices>
+    <voice id="a" label="North"/>
+    <voice id="b" label="South"/>
+  </voices>
+  <tracks>
+    <track id="upper" voices="a" style="warm">
+      <line><syllable start="1000">High</syllable></line>
+      <line><syllable start="3000" end="4000">Above!</syllable></line>
+    </track>
+    <track id="lower" voices="b">
+      <line><syllable start="2000" end="5000">Below!</syllable></line>
+    </track>
+  </tracks>
+</song>

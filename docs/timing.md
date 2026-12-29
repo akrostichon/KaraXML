@@ -1,11 +1,12 @@
 # Timing contract for the prototype
 
-The XML below illustrates semantics. Issue #5 settles the grammar.
+See the [0.1 specification](../spec/0.1/README.md) and [glossary](Glossary.md). This example illustrates the timing rules.
 
 ```xml
-<song version="0.1">
+<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+  <voices><voice id="lead" label="Lead"/></voices>
   <tracks>
-    <track id="solo">
+    <track id="solo" voices="lead">
       <line>
         <word><syllable start="1000">Hel</syllable><syllable start="1250" end="1600">lo</syllable></word>
       </line>
@@ -28,7 +29,7 @@ A syllable is the smallest **timed text span** supplied by the author. A basic L
 
 Convert each timestamped LRC text span to one syllable. A basic line stays intact. Inline marks delimit smaller spans. Expand repeated line timestamps, scale fractional seconds by their precision and apply source offset once. Preserve spaces and punctuation across inline boundaries. Escape XML text. Empty marks close the preceding span without creating a visible cue. Never infer linguistic divisions or distribute missing timestamps by character count.
 
-Keep each track ordered. Different tracks may overlap. Use nonnegative safe integers for timestamps. Reject invalid numbers and report ambiguous or conflicting same-track data instead of silently discarding it. Issue #5 must define duplicate and overlap policy before freezing fixtures.
+Keep each track ordered. Different tracks may overlap across independent voices. Use nonnegative safe integers for timestamps. Reject invalid numbers and report ambiguous or conflicting same-track data instead of silently discarding it. Reject duplicate starts within a track and overlapping spans assigned to the same voice.
 
 | Media time | Expected state for the example |
 | --- | --- |

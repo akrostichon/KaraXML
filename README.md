@@ -2,6 +2,15 @@
 
 KML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The design is ahead of the implementation. The [click demo](apps/demo/README.md) follows a local MP3 using a disposable XML fixture. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
 
+## Writing a song
+
+Read the [0.1 XML specification and examples](spec/0.1/README.md) and
+[glossary](docs/Glossary.md). A syllable may cover a whole line. Words
+and lines inherit their bounds from their children. A missing end uses
+the next start on the same track or, for the last cue, the MP3 duration
+once known. Set an earlier explicit end to leave a rest. The start is
+inclusive and the end exclusive.
+
 ## Working from an issue
 
 Read [AGENTS.md](AGENTS.md) and the [implementation playbook](docs/playbooks/implement-issue.md). The playbook maps every issue to its relevant documents. No chat history or local agent plugins are required.

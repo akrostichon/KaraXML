@@ -8,7 +8,7 @@ npm run check
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the demo](http://127.0.0.1:8000/apps/demo/) in a foreground tab with wired audio. Only the two bundled fixtures are loaded as song data. The MP3 is buffered in full for seeking on servers without range support. The XML reader accepts a tiny prototype with explicit millisecond bounds. Issue #5 owns the format.
+Open [the demo](http://127.0.0.1:8000/apps/demo/) in a foreground tab with wired audio. Only the two bundled fixtures are loaded as song data. The MP3 is buffered in full for seeking on servers without range support. The XML reader accepts a tiny prototype with explicit millisecond bounds. The [0.1 examples](../../spec/0.1/README.md) use the versioned grammar and cannot be loaded by this prototype.
 
 1. Wait for Ready. Playback should remain paused at 0 ms with a dash. Press Play. At 1× each click should coincide with a new number from One through Eight. Compare the first and last clicks. Expect a dash again at 9000 ms.
 2. Pause during Two. The number and time should hold. Seek to 7.2 s, then 2.2 s while paused. Expect Seven and Two immediately. Resume and check the next click at 3 s.
