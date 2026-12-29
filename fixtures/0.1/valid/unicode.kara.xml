@@ -1,0 +1,9 @@
+<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+  <styles><style id="accent" color="#00aAfF" font="sans-serif" align="center" marker="underline"/></styles>
+  <voices><voice id="lead" label="声"/></voices>
+  <tracks>
+    <track id="verse" voices="lead" style="accent">
+      <line><syllable start="0">Cafe&#x301;!</syllable><word><syllable start="800"> 月🌙</syllable></word></line>
+    </track>
+  </tracks>
+</song>
