@@ -15,7 +15,7 @@ This is a target dependency map. Create a workspace only when an issue needs it.
 
 ## From file to frame
 
-1. Pair song.mp3 with song.kml.xml. For ZIP use one root song.kml.xml and matching MP3. Resolve permitted relative assets locally. See [security guidance](../SECURITY.md).
+1. Pair `song.kara.xml` with `song.mp3`. Use `companionMp3Name` on the basename to replace the entire suffix, preserving earlier dots. For ZIP use one root `song.kara.xml` and matching MP3. Resolve permitted relative assets locally. See [security guidance](../SECURITY.md).
 2. Decode with a platform adapter. Reject unsafe input before expansion. Validate structure and semantics separately. Return stable diagnostic codes and element paths. Preserve text exactly. Never rely on DOM nodes in the timeline.
 3. Resolve the last open interval once duration is known. Index intervals per track for direct seeks. Group tracks by voice when deriving gaps.
 4. The host samples its audio clock and calls renderAt(mediaMs). A standalone player supplies the same input. A pure stateAt(mediaMs) returns active and upcoming spans and rest state independent of call order. See [timing](timing.md).

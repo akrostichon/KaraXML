@@ -1,6 +1,6 @@
 # KML · Karaoke Markup Language
 
-KML pairs one local MP3 with a human-readable `.kml.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The design is ahead of the implementation. The current demo exercises a single interval. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
+KML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The design is ahead of the implementation. The current demo exercises a single interval. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
 
 ## Working from an issue
 

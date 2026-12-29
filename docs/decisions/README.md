@@ -4,7 +4,7 @@ These initial decisions are accepted. Implementation details marked provisional 
 
 ## 001 — Local XML with optional packaging
 
-Pair .kml.xml with one MP3. The compound suffix distinguishes karaoke from geographic KML. Standard .zip makes assets portable without requiring an archive library for ordinary playback. Use the same XML in both forms to avoid two parsers and divergent fixtures.
+Pair `.kara.xml` with one MP3. The short karaoke stem avoids the geographic KML acronym and the MIDI karaoke suffix `.kar`. The final `.xml` keeps XML editor support. Standard .zip makes assets portable without requiring an archive library for ordinary playback. Use the same XML in both forms to avoid two parsers and divergent fixtures.
 
 ## 002 — One timed primitive
 
