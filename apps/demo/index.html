@@ -24,6 +24,12 @@
   </select></label>
   <span id="time"></span>
 </fieldset>
+<section id="trace" hidden>
+  <h2>100 visual cues · results after playback</h2>
+  <label>Hardware <input id="hardware" maxlength="120"></label>
+  <label>Refresh (Hz) <input id="refresh" type="number" min="1" max="1000" step="any" required value="60"></label>
+  <pre style="overflow:auto;max-height:24rem"></pre>
+</section>
 <script type="module">
   import { companionMp3Name, isActiveAt } from '../../packages/core/dist/index.js';
   import { start } from './dist/demo.js';

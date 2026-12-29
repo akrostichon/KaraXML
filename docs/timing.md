@@ -46,6 +46,8 @@ Wait for metadata, playable data and a user playback gesture. Prepare the first 
 
 ## Verification levels
 
+Follow the [sync playbook](playbooks/check-sync.md) to record a local trace.
+
 1. **Required deterministic tests.** Use an injected clock, explicit fixture expectations and sample boundaries at −1, 0 and +1 ms. Include backward seeks, independent tracks, an hour of simulated time and dropped frames. Target ≤1 ms computational error and ≤5 ms accumulated error against absolute media time.
 2. **Diagnostic browser run.** With 100 known onsets in a foreground 60 Hz tab, record the first frame showing each cue and its sampled media position. Sort absolute differences from intended onset. Use nearest-rank P95 ≤30 ms and P99 ≤50 ms as targets. Report missing cues separately as failures, plus frame gaps, browser, hardware, rate and refresh. Repeat after seeking.
 3. **Perception check.** Pair original audible clicks with visible transitions on wired output. Check early and late cues. Frame timestamps alone cannot measure sound at the ear. Try a temporary ±100 ms calibration to confirm direction and reset it. Investigate AudioContext output timing only for reproducible residual problems. Keep hardware measurements outside required CI.

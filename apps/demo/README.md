@@ -26,3 +26,5 @@ ffmpeg -i clicks.mp3 -af silencedetect=n=-30dB:d=0.1 -f null -
 ```
 
 Expect eight silence endings near seconds 1 through 8 plus the end of the file.
+
+For a 100-cue diagnostic and a separate listening check, follow the [sync playbook](../../docs/playbooks/check-sync.md).

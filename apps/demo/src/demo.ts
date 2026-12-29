@@ -50,7 +50,7 @@ export async function start(xml: string, mp3: string,
 
   try {
     // A blob stays seekable even on local servers without byte ranges.
-    const [cues, response] = await Promise.all([readCues(xml), fetch(mp3)]);
+    const [original, response] = await Promise.all([readCues(xml), fetch(mp3)]);
     if (!response.ok) throw new Error('Missing click MP3.');
     const clip = await response.blob();
     window.addEventListener('pagehide', event => {
@@ -69,11 +69,15 @@ export async function start(xml: string, mp3: string,
       audio.src = url;
     });
     if (audio.error) return;
-    stop = follow(audio, ms => {
+    const trace = new URLSearchParams(location.search).has('trace')
+      ? (await import('./trace.js')).diagnostic(audio) : undefined;
+    const cues = trace?.cues ?? original;
+    stop = follow(audio, (ms, frameMs) => {
       const current = cues.find(c => active(c.start, c.end, ms));
       const text = current?.text ?? '—';
       if (cue.value !== text) cue.value = text;
       time.textContent = ms + ' ms';
+      if (frameMs !== undefined) trace?.record(frameMs, ms, current?.start ?? null);
     });
     speed.onchange = () => { audio.playbackRate = Number(speed.value); };
     document.querySelector('button')!.onclick = async () => {
@@ -84,7 +88,7 @@ export async function start(xml: string, mp3: string,
         status.textContent = 'Playback interrupted. Press Play to retry.';
       }
     };
-    status.textContent = 'Ready · Eight clicks from 1 to 8 seconds';
+    status.textContent = trace ? 'Ready · Visual trace only. Ignore the clicks.' : 'Ready · Eight clicks from 1 to 8 seconds';
     controls.disabled = false;
     audio.controls = true;
   } catch (error) {
