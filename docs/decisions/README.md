@@ -21,3 +21,7 @@ Independent tracks accommodate simultaneous parts. Shared tracks avoid duplicate
 ## 005 — One repository and small packages
 
 A single npm workspace lets schema, fixtures and reference code change together. Keep parsing, validation and timeline calculation as distinct core modules until independent adoption warrants separate packages. Karamel stays an external consumer to expose integration problems early.
+
+## Proposed decisions
+
+- [006 — One active cue per voice](006-voice-overlap.md)

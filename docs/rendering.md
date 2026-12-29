@@ -18,4 +18,4 @@ For the [timing example](timing.md), the 4400 ms rest qualifies. The bar is full
 
 ## Duet
 
-Use separate lanes, role labels, colors and independent markers. A singing in one lane must not cancel B's upcoming cue. A shared track references both voices. Render its text once, occupy both timelines and resume separate lanes at the next solo entries. Test alternating, simultaneous, shared and returning solo passages. Report unsupported voice counts and ambiguous conflicts clearly. Do not silently drop lyrics. The spec issue must establish the exact conflict rule.
+Use separate lanes, role labels, colors and independent markers. A singing in one lane must not cancel B's upcoming cue. A shared track references both voices. Render its text once, occupy both timelines and resume separate lanes at the next solo entries. Test alternating, simultaneous, shared and returning solo passages. Report unsupported voice counts and ambiguous conflicts clearly. Do not silently drop lyrics. The [0.1 conflict rule](../spec/0.1/README.md#time-and-silence) rejects overlapping assignments to the same voice.

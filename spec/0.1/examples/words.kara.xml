@@ -1,0 +1,14 @@
+<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+  <voices><voice id="lead" label="Lead"/></voices>
+  <tracks>
+    <track id="solo" voices="lead">
+      <line>
+        <word><syllable start="1000">Hel</syllable><syllable start="1250" end="1600">lo</syllable></word>
+      </line>
+      <line>
+        <word><syllable start="6000">Sun</syllable><syllable start="6200">ny</syllable></word>
+        <word><syllable start="6500"> day!</syllable></word>
+      </line>
+    </track>
+  </tracks>
+</song>

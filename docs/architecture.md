@@ -29,4 +29,4 @@ Record the tested host revision, import path, cleanup behavior and regression re
 
 ## XML safety and portability
 
-The 0.x schema issue owns final syntax. Reserve a stable project namespace and version indicator there. Assign unique, deterministic IDs to referenced objects. Reject unknown major versions and dangling references. Keep style values on an allowlist. Reject DTDs, external entities, executable markup and remote loads by default. Bound input sizes before parsing. For archives enforce entry, expansion and total size limits, reject duplicate normalized paths, absolute paths and traversal, and test cleanup after errors.
+Follow the [0.1 XML contract](../spec/0.1/README.md) for syntax, namespace and version. Assign unique, deterministic IDs to referenced objects. Reject unknown major versions and dangling references. Keep style values on an allowlist. Reject DTDs, external entities, executable markup and remote loads by default. Bound input sizes before parsing. For archives enforce entry, expansion and total size limits, reject duplicate normalized paths, absolute paths and traversal, and test cleanup after errors.
