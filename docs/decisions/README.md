@@ -25,3 +25,4 @@ A single npm workspace lets schema, fixtures and reference code change together.
 ## Proposed decisions
 
 - [006 — One active cue per voice](006-voice-overlap.md)
+- [007 — KaraXML draft namespace](007-namespace.md)

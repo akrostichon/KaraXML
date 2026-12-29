@@ -1,6 +1,6 @@
 # KaraXML · Karaoke Markup Language
 
-KaraXML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. This repository is in the design phase. Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The design is ahead of the implementation. The [click demo](apps/demo/README.md) follows a local MP3 using a disposable XML fixture. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
+KaraXML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web](https://github.com/akrostichon/Karamel-Web) is the first planned host. The 0.1 draft includes a [browser and Node parser](packages/core/README.md). Start with the [product scope](docs/vision.md) and [architecture](docs/architecture.md). The [click demo](apps/demo/README.md) follows a local MP3 using a disposable XML fixture. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it.
 
 ## Writing a song
 

@@ -8,6 +8,15 @@ This draft defines the portable lyrics document for one local MP3. See the
 `name.kara.xml` with `name.mp3` in the same directory. Replace the entire
 suffix and preserve earlier dots. The document contains no media URL.
 
+## Migrating earlier draft files
+
+Before the repository rename, draft documents used the repository URL
+ending in `/kml`. Replace that namespace binding with
+`https://github.com/akrostichon/KaraXML` and update local schema paths to
+`kara.xsd`. The old namespace is rejected. Keep the 0.1 version, filenames,
+text and times unchanged. The new namespace is an opaque identifier and
+will remain fixed even if the repository moves again.
+
 ## Document contract
 
 Use well-formed UTF-8 XML 1.0. All elements belong to the namespace

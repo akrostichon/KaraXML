@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "rewriteRelativeImportExtensions": true,
     "types": [],
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -12,6 +13,7 @@
     "rootDir": "packages/core/src",
     "outDir": "packages/core/dist"
   },
+  "exclude": ["packages/core/src/node.ts"],
   "include": [
     "packages/core/src/**/*.ts"
   ]
