@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "types": [],
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "target": "ES2022",

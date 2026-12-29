@@ -1,0 +1,44 @@
+{
+  "durationMs": 8000,
+  "valid": {
+    "examples/duet": [
+      ["upper", "a", "High", 1000, 3000],
+      ["upper", "a", "Above!", 3000, 4000],
+      ["lower", "b", "Below!", 2000, 5000]
+    ],
+    "examples/line": [
+      ["verse", "lead", "Café & moonlight!", 1000, 3200]
+    ],
+    "examples/shared": [
+      ["call", "a", "Ready?", 500, 2000],
+      ["chorus", "a b", "Together!", 2000, 4000],
+      ["reply", "b", "Again!", 4000, 8000]
+    ],
+    "examples/words": [
+      ["solo", "lead", "Hel", 1000, 1250],
+      ["solo", "lead", "lo", 1250, 1600],
+      ["solo", "lead", "Sun", 6000, 6200],
+      ["solo", "lead", "ny", 6200, 6500],
+      ["solo", "lead", " day!", 6500, 8000]
+    ],
+    "valid/unicode": [
+      ["verse", "lead", "Cafe\u0301!", 0, 800],
+      ["verse", "lead", " 月🌙", 800, 8000]
+    ]
+  },
+  "structural": {
+    "invalid/missing-start": ["MISSING_START", "/song/tracks/track[1]/line[1]/syllable[1]/@start"],
+    "invalid/decimal-start": ["INVALID_TIME", "/song/tracks/track[1]/line[1]/syllable[1]/@start"],
+    "invalid/unknown-version": ["UNSUPPORTED_VERSION", "/song/@version"],
+    "invalid/empty-text": ["EMPTY_TEXT", "/song/tracks/track[1]/line[1]/syllable[1]"],
+    "invalid/bad-style": ["INVALID_STYLE", "/song/styles/style[1]/@color"],
+    "invalid/unknown-element": ["UNKNOWN_ELEMENT", "/song/tracks/track[1]/line[1]/break[1]"]
+  },
+  "semantic": {
+    "invalid/duplicate-id": ["DUPLICATE_ID", "/song/tracks/track[1]/@id"],
+    "invalid/dangling-voice": ["UNKNOWN_VOICE", "/song/tracks/track[1]/@voices"],
+    "invalid/invalid-interval": ["INVALID_INTERVAL", "/song/tracks/track[1]/line[1]/syllable[1]"],
+    "invalid/unsafe-time": ["UNSAFE_TIME", "/song/tracks/track[1]/line[1]/syllable[1]/@end"],
+    "invalid/overlap": ["OVERLAP", "/song/tracks/track[1]/line[1]/syllable[2]"]
+  }
+}

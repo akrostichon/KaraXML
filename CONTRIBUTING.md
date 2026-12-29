@@ -13,3 +13,12 @@ Use Node.js 24 LTS with its bundled npm. From the repository root run `npm ci`, 
 ## Rights
 
 Submit only material you can license under the terms in LICENSE. Record authorship and source for each new fixture. Use original text and synthetic clicks. Keep commercial recordings and third-party lyrics out of the repository.
+
+## Checking XML structure
+
+Run `node --test spec/0.1/schema.test.mjs` for the [0.1 corpus](fixtures/0.1/README.md).
+Register new examples and fixtures in its expected.json. The development-only
+xmllint-wasm pin provides a portable XSD 1.0 checker without a system libxml2
+installation. Review bundled libxml2 fixes, worker compatibility and diagnostic
+wording when updating the pin and lockfile. Its Node typings stay outside
+browser compilation. Neither the checker nor its WebAssembly enters the player.

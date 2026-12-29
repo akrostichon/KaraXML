@@ -1,5 +1,7 @@
 # KML 0.1 XML specification
 
+See the [XSD 1.0 schema](kml.xsd) and [conformance data](../../fixtures/0.1/README.md) for executable structural checks.
+
 This draft defines the portable lyrics document for one local MP3. See the
 [glossary](../../docs/Glossary.md) for terminology and the
 [decisions](../../docs/decisions/README.md) for rationale. Pair
