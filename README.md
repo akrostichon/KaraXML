@@ -4,6 +4,10 @@ KaraXML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web
 
 ## Writing a song
 
+If you already have timed lyrics, use the [LRC converter](packages/converter/README.md)
+to turn LRC text into KaraXML 0.1. The `convertLrc` function preserves line
+and inline timestamps, including empty marks that signal pauses.
+
 Read the [0.1 XML specification and examples](spec/0.1/README.md) and
 [glossary](docs/Glossary.md). A syllable may cover a whole line. Words
 and lines inherit their bounds from their children. A missing end uses
