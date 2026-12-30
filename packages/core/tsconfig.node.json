@@ -3,6 +3,6 @@
   "compilerOptions": {
     "skipLibCheck": true
   },
-  "include": ["packages/core/src/node.ts"],
+  "include": ["src/node.ts"],
   "exclude": []
 }

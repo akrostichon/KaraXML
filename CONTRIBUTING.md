@@ -31,3 +31,19 @@ installed. Set `CHROME_BIN` to the executable path if it differs from
 `CHROME_BIN=/usr/bin/chromium npm run test:browser`. CI uses the Ubuntu runner's
 Chrome. The browser test serves compiled modules from memory, blocks and
 reports unexpected requests and compares full results with Node.
+
+## Working on one workspace
+
+After the root install, run these commands from the repository root.
+Replace packages/converter with the package or app directory you need.
+
+```sh
+npm run typecheck --workspace packages/converter
+npm test --workspace packages/converter
+npm run build --workspace packages/converter
+```
+
+For a new component, follow the [workspace conventions](docs/architecture.md#workspace-commands).
+Add a private package.json under packages/* or apps/* and run
+`npm install --package-lock-only` at the root. Commit the updated lockfile.
+Confirm the new workspace appears in the output of `npm run check`.

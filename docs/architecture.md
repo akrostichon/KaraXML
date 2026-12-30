@@ -30,3 +30,9 @@ Record the tested host revision, import path, cleanup behavior and regression re
 ## XML safety and portability
 
 Follow the [0.1 XML contract](../spec/0.1/README.md) for syntax, namespace and version. Assign unique, deterministic IDs to referenced objects. Reject unknown major versions and dangling references. Keep style values on an allowlist. Reject DTDs, external entities, executable markup and remote loads by default. Bound input sizes before parsing. For archives enforce entry, expansion and total size limits, reject duplicate normalized paths, absolute paths and traversal, and test cleanup after errors.
+
+## Workspace commands
+
+- `npm run check` runs each private workspace’s `typecheck`, `test` and `build` scripts under `packages/*` and `apps/*`, plus schema tests in `spec/`. npm skips missing scripts, so register new tests. Run `npm run test:browser` separately after building.
+- Workspaces extend `tsconfig.base.json` (strict ESM) and set their own inputs and outputs. Core compiles its Node adapter separately to isolate Node typings.
+- Tests use source. npm doesn’t guarantee dependency order. Declare build dependencies and compile prerequisites locally (e.g. project references with `tsc -b`). Verify each workspace builds independently without existing `dist` files.
