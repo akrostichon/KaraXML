@@ -9,12 +9,6 @@
     "module": "NodeNext",
     "verbatimModuleSyntax": true,
     "noEmitOnError": true,
-    "declaration": true,
-    "rootDir": "packages/core/src",
-    "outDir": "packages/core/dist"
-  },
-  "exclude": ["packages/core/src/node.ts"],
-  "include": [
-    "packages/core/src/**/*.ts"
-  ]
+    "declaration": true
+  }
 }

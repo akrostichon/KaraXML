@@ -10,5 +10,11 @@
   },
   "dependencies": {
     "saxes": "6.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "build": "tsc && tsc -p tsconfig.node.json",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs"
   }
 }
