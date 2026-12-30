@@ -1,0 +1,12 @@
+{
+  "name": "@karaxml/renderer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:deps": "npm --prefix ../core run build",
+    "typecheck": "npm run build:deps && tsc --noEmit",
+    "build": "npm run build:deps && tsc"
+  },
+  "dependencies": { "@karaxml/core": "0.0.0" }
+}
