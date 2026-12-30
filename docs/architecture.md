@@ -33,20 +33,6 @@ Follow the [0.1 XML contract](../spec/0.1/README.md) for syntax, namespace and v
 
 ## Workspace commands
 
-Each private package or app owns its typecheck, test and build scripts.
-The root dispatches each phase across packages/* and apps/* using npm
-workspaces. Only define scripts that apply. Missing scripts are skipped,
-so include a test script whenever adding tests. The root also runs the
-versioned schema suites under spec/ and dispatches optional browser tests
-separately after the build.
-
-All TypeScript projects inherit strict ESM settings from tsconfig.base.json.
-Each workspace owns its inputs and output directory. Core compiles its Node
-adapter separately to isolate Node typings from browser code.
-
-npm visits workspaces in configured order without resolving a dependency
-graph. Current tests consume source and each build works from a clean tree.
-If a future workspace needs another package's compiled output, declare the
-dependency and arrange prerequisite compilation locally (for example with
-TypeScript project references and tsc -b). Verify the consumer in isolation
-without existing dist files.
+- `npm run check` runs each private workspace’s `typecheck`, `test` and `build` scripts under `packages/*` and `apps/*`, plus schema tests in `spec/`. npm skips missing scripts, so register new tests. Run `npm run test:browser` separately after building.
+- Workspaces extend `tsconfig.base.json` (strict ESM) and set their own inputs and outputs. Core compiles its Node adapter separately to isolate Node typings.
+- Tests use source. npm doesn’t guarantee dependency order. Declare build dependencies and compile prerequisites locally (e.g. project references with `tsc -b`). Verify each workspace builds independently without existing `dist` files.
