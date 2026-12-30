@@ -4,7 +4,8 @@ KaraXML pairs one local MP3 with a human-readable `.kara.xml` file. [Karamel-Web
 
 ## Writing a song
 
-If you already have timed lyrics, use the [LRC converter](packages/converter/README.md)
+Use the [command line](packages/cli/README.md) to convert local LRC files and validate KaraXML.
+In JavaScript, use the [LRC converter](packages/converter/README.md)
 to turn LRC text into KaraXML 0.1. The `convertLrc` function preserves line
 and inline timestamps, including empty marks that signal pauses.
 
