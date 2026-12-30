@@ -9,9 +9,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p apps/demo --noEmit",
-    "build": "tsc && tsc -p tsconfig.node.json && tsc -p apps/demo",
-    "test": "node --test packages/core/test/*.test.mjs apps/demo/*.test.mjs spec/0.1/*.test.mjs",
+    "typecheck": "tsc --noEmit && tsc -p packages/converter --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p apps/demo --noEmit",
+    "build": "tsc && tsc -p packages/converter && tsc -p tsconfig.node.json && tsc -p apps/demo",
+    "test": "node --test packages/converter/test/*.test.mjs packages/core/test/*.test.mjs apps/demo/*.test.mjs spec/0.1/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "test:browser": "node packages/core/test/browser.mjs"
   },
