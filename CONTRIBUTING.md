@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node.js 24 LTS with its bundled npm. From the repository root run `npm ci`, then `npm run check`. This typechecks, runs Node's built-in tests against TypeScript sources and builds browser ESM. After building, serve the repository locally (for example `python3 -m http.server 8000 --bind 127.0.0.1`) and open /apps/demo/. Follow the [click sync smoke test](apps/demo/README.md).
+Use Node.js 24 LTS with its bundled npm. From the repository root run `npm ci`, then `npm run check`. This typechecks, runs Node's built-in tests against TypeScript sources and the compiled CLI and builds browser ESM. After building, serve the repository locally (for example `python3 -m http.server 8000 --bind 127.0.0.1`) and open /apps/demo/. Follow the [click sync smoke test](apps/demo/README.md).
 
 ## Walk through a timing change
 

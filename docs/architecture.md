@@ -35,4 +35,4 @@ Follow the [0.1 XML contract](../spec/0.1/README.md) for syntax, namespace and v
 
 - `npm run check` runs each private workspace’s `typecheck`, `test` and `build` scripts under `packages/*` and `apps/*`, plus schema tests in `spec/`. npm skips missing scripts, so register new tests. Run `npm run test:browser` separately after building.
 - Workspaces extend `tsconfig.base.json` (strict ESM) and set their own inputs and outputs. Core compiles its Node adapter separately to isolate Node typings.
-- Tests use source. npm doesn’t guarantee dependency order. Declare build dependencies and compile prerequisites locally (e.g. project references with `tsc -b`). Verify each workspace builds independently without existing `dist` files.
+- CLI tests run the built executable. Other workspace unit tests use source. npm doesn’t guarantee dependency order. Declare build dependencies and compile prerequisites locally (e.g. project references with `tsc -b`). Verify each workspace builds independently without existing `dist` files.
