@@ -46,3 +46,29 @@ closing tags, comments and CDATA), and open element nesting at 32.
 They reject DTDs and processing instructions before XML parsing. The validator
 limits expanded voice assignments to 100,000 (sum of spans × voices per track).
 These are implementation limits. No external schema, entity or audio is fetched.
+
+## Sampling a song
+
+Use the successful parse result from the first example. Build once per song
+or duration change and pass the absolute media position on every frame.
+
+```js
+import { createTimeline } from '@karaxml/core';
+
+if (result.ok) {
+  const { stateAt } = createTimeline(result.value, 8000);
+  console.log(stateAt(1700, 100).gaps); // lead rests from 1600 to 6000
+  console.log(stateAt(1250).active[0].text); // lo
+}
+```
+
+The required duration resolves omitted final ends on a copy. Invalid bounds
+or deferred voice overlaps throw RangeError. Prefer validating with duration
+first for structured diagnostics. The optional device offset defaults to zero
+and is subtracted from media time without editing the song.
+
+Each lookup uses binary search per voice. Both active and upcoming (the next
+strictly later onset per voice) list shared cues once, in first matching voice
+order. Cues include trackId, zero-based lineIndex and voiceIds. Gaps cover
+silent voices at the sampled instant within [0, durationMs), including
+intro and trailing silence. Before zero only upcoming cues can appear.
