@@ -6,9 +6,9 @@ import { validateXML } from 'xmllint-wasm';
 const spec = new URL('./', import.meta.url);
 const fixtures = new URL('../../fixtures/0.1/', spec);
 const expected = JSON.parse(readFileSync(new URL('expected.json', fixtures), 'utf8'));
-const schema = readFileSync(new URL('kml.xsd', spec), 'utf8');
+const schema = readFileSync(new URL('kara.xsd', spec), 'utf8');
 const cases = new Map();
-// Match the pinned tool's reason, without exposing its wording as a KML diagnostic.
+// Match the pinned tool's reason, without exposing its wording as a KaraXML diagnostic.
 const reasons = {
   MISSING_START: /attribute 'start' is required but missing/,
   INVALID_TIME: /attribute 'start'.*pattern/,

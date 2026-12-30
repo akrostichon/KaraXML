@@ -3,7 +3,7 @@
 See the [0.1 specification](../spec/0.1/README.md) and [glossary](Glossary.md). This example illustrates the timing rules.
 
 ```xml
-<song xmlns="https://github.com/akrostichon/kml" version="0.1">
+<song xmlns="https://github.com/akrostichon/KaraXML" version="0.1">
   <voices><voice id="lead" label="Lead"/></voices>
   <tracks>
     <track id="solo" voices="lead">

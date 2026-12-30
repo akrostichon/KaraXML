@@ -1,4 +1,4 @@
-<song xmlns="https://github.com/akrostichon/kml" version="0.2">
+<song xmlns="https://github.com/akrostichon/KaraXML" version="0.2">
   <voices><voice id="lead" label="Lead"/></voices>
   <tracks>
     <track id="verse" voices="lead">

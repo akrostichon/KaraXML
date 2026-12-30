@@ -1,5 +1,5 @@
 name: Feature
-description: Submit a KML enhancement report
+description: Submit a KaraXML enhancement report
 labels: [enhancement]
 body:
   - type: textarea

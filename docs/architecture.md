@@ -25,7 +25,7 @@ This is a target dependency map. Create a workspace only when an issue needs it.
 
 In the separate akrostichon/Karamel-Web checkout, confirm the current lifecycle in Karamel.Web/wwwroot/js/player.js before proposing edits. Adapt audioElement.currentTime from seconds to milliseconds exactly once. Reuse seek, pause, restart and song-change events. Keep the existing CDG and video paths independent. Missing companions should produce a useful local error without uploading files.
 
-Record the tested host revision, import path, cleanup behavior and regression results in #13. Keep host patches in their own PR. A KML-only checkout can test the adapter contract with a fake clock.
+Record the tested host revision, import path, cleanup behavior and regression results in #13. Keep host patches in their own PR. A KaraXML-only checkout can test the adapter contract with a fake clock.
 
 ## XML safety and portability
 

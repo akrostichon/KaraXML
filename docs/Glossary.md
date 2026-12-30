@@ -1,4 +1,4 @@
-# KML glossary
+# KaraXML glossary
 
 These terms describe the [0.1 format](../spec/0.1/README.md).
 The [examples](../spec/0.1/README.md#complete-examples-and-expected-results)

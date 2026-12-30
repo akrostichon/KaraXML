@@ -1,7 +1,14 @@
 {
-  "name": "@kml/core",
+  "name": "@karaxml/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./dist/index.js"
+  "exports": {
+    ".": "./dist/index.js",
+    "./browser": "./dist/browser.js",
+    "./node": "./dist/node.js"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
 }

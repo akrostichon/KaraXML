@@ -1,7 +1,7 @@
-# KML 0.1 conformance data
+# KaraXML 0.1 conformance data
 
 Run `node --test spec/0.1/schema.test.mjs` after `npm ci`. The same tests
-run in CI through `npm run check`. The [XSD 1.0 schema](../../spec/0.1/kml.xsd)
+run in CI through `npm run check`. The [XSD 1.0 schema](../../spec/0.1/kara.xsd)
 checks the structure and lexical constraints of local, well-formed documents.
 It cannot enforce all [format rules](../../spec/0.1/README.md). XML safety,
 including rejection of DTDs and processing instructions, belongs to decoding.
@@ -25,14 +25,15 @@ elements and `@` for attributes. A missing attribute points to its expected
 location. A duplicate or overlap points to the later occurrence.
 
 The schema test checks coverage, XSD outcomes and structural failure reasons.
-The normalized rows and portable diagnostics are test inputs for the model
-validator in #7. The schema deliberately leaves ID uniqueness, reference
+The [runtime tests](../../packages/core/test/corpus.mjs) compare the normalized rows and portable diagnostics in Node and Chromium. The schema deliberately leaves ID uniqueness, reference
 resolution, safe integer bounds and interval comparisons to that stage.
 The Unicode case preserves a decomposed accent and a leading space.
 The private click demo uses an earlier unversioned syntax outside this corpus.
 
 ## Origin
 
-Codex created the new XML and expected data for KML issue #6, including
+Codex created the new XML and expected data for KaraXML issue #6, including
 single-error variants of the original [line example](../../spec/0.1/examples/line.kara.xml).
 These fixtures are dedicated under [CC0 1.0](../../LICENSES/CC0-1.0.txt).
+
+Codex authored the synthetic parser cases in the runtime test corpus for issue #7 using these same CC0 inputs. The additional fixture data is also CC0. Test code remains MIT.

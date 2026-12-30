@@ -22,3 +22,12 @@ xmllint-wasm pin provides a portable XSD 1.0 checker without a system libxml2
 installation. Review bundled libxml2 fixes, worker compatibility and diagnostic
 wording when updating the pin and lockfile. Its Node typings stay outside
 browser compilation. Neither the checker nor its WebAssembly enters the player.
+
+## Checking parser parity
+
+Run `npm run check` first, then `npm run test:browser` with Chrome or Chromium
+installed. Set `CHROME_BIN` to the executable path if it differs from
+`/usr/bin/google-chrome`. For example on Debian run
+`CHROME_BIN=/usr/bin/chromium npm run test:browser`. CI uses the Ubuntu runner's
+Chrome. The browser test serves compiled modules from memory, blocks and
+reports unexpected requests and compares full results with Node.

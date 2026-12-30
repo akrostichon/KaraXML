@@ -19,3 +19,21 @@ Use the committed lockfile and Node 24 LTS for reproducible builds. Keep PR chec
 ## Compatibility
 
 Keep 0.x changes explicit with fixture updates and migration notes. Review real Karamel playback before 1.0. Version the XML contract independently of package releases. Preserve accepted 1.x fixture behavior in compatible releases. New optional features need a defined fallback. Breaking changes require a new major and migration guidance. Retain historical fixtures. Never rewrite expected results just to turn CI green.
+
+## XML dependencies
+
+Node 24 lacks DOMParser. Only the Node entry point imports saxes (ISC) and
+its xmlchars dependency (MIT). Its namespace-aware events avoid a second
+DOM implementation. The browser uses native DOMParser. The shared validator
+and browser module import neither dependency. Review parser security fixes
+and rerun malformed input and whitespace cases when updating. The Node-only
+tsconfig skips declaration checks because saxes 6 has incompatible generic
+constraints with TypeScript 5.9. Application sources remain strict. Remove
+that exception when the declarations are fixed. A future native Node parser
+can replace the adapter if the same corpus passes.
+
+Playwright Core (Apache-2.0) is development-only. It drives installed Chromium
+without downloading a browser. Review browser protocol compatibility on
+updates. It can be removed with the browser test driver if replaced by
+equivalent request monitoring and parity checks. Both dependencies are
+pinned in the manifests and lockfile.

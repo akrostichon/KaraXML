@@ -1,5 +1,5 @@
 {
-  "name": "kml",
+  "name": "karaxml",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -9,12 +9,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc -p apps/demo --noEmit",
-    "build": "tsc && tsc -p apps/demo",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p apps/demo --noEmit",
+    "build": "tsc && tsc -p tsconfig.node.json && tsc -p apps/demo",
     "test": "node --test packages/core/test/*.test.mjs apps/demo/*.test.mjs spec/0.1/*.test.mjs",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:browser": "node packages/core/test/browser.mjs"
   },
   "devDependencies": {
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3",
     "xmllint-wasm": "5.3.0"
   }

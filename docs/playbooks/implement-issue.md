@@ -1,6 +1,6 @@
 # Implement one issue
 
-1. Read the current GitHub issue, comments and linked prerequisites in akrostichon/kml. Compare them with the current branch. A draft PR may contain a dependency missing from main. Do not recreate it or merge it without authorization.
+1. Read the current GitHub issue, comments and linked prerequisites in akrostichon/KaraXML. Compare them with the current branch. A draft PR may contain a dependency missing from main. Do not recreate it or merge it without authorization.
 2. Read the [scope](../vision.md), the relevant rows below and any applicable repository instructions. Consult [decisions](../decisions/README.md) for intent. Treat prototype defaults as adjustable with test evidence.
 3. Identify the smallest observable result, excluded work and acceptance checks. If blocked by a missing prerequisite, report its issue and continue only independent work. Branch from the intended base and preserve unrelated edits.
 4. Use [the contribution workflow](../../CONTRIBUTING.md). Capture the failing behavior first, change one component boundary at a time and verify the result. For documentation check relative links, examples and consistency with the checkout.

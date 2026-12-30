@@ -1,9 +1,9 @@
-KML — Karaoke Markup Language
+KaraXML — Karaoke Markup Language
 
 Code, configuration and schemas are licensed under MIT (LICENSES/MIT.txt).
 Specification prose and documentation are licensed under CC BY 4.0
-(LICENSES/CC-BY-4.0.txt). Attribute KML contributors, link to
-https://github.com/akrostichon/kml and the license, and indicate changes.
+(LICENSES/CC-BY-4.0.txt). Attribute KaraXML contributors, link to
+https://github.com/akrostichon/KaraXML and the license, and indicate changes.
 Original test fixture data explicitly marked CC0 is dedicated under
 CC0 1.0 (LICENSES/CC0-1.0.txt). Test code remains MIT.
 
