@@ -208,6 +208,7 @@ try {
     const pair = createRenderer(host, duet, 10000, () => 0);
     if (host.querySelectorAll('[data-lane]').length !== 3) throw Error('Missing duet lanes');
     if (host.textContent.split('Together').length !== 2) throw Error('Duplicate shared text');
+    const upperHeight = host.querySelector('[data-lane=a]').clientHeight;
     for (const [ms, expected] of [
       [5000, 'Together'],
       [6000, 'Return'],
@@ -218,6 +219,7 @@ try {
       [0, 'A'],
     ]) {
       pair.renderAt(ms);
+      if (host.querySelector('[data-lane=a]').clientHeight !== upperHeight) throw Error('Lane jump');
       const visible = [...host.querySelectorAll('[aria-current]')].filter(
         (n) => getComputedStyle(n).visibility === 'visible',
       );

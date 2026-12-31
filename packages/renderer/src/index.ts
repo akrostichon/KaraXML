@@ -50,7 +50,7 @@ export function createRenderer(
       renderAt(ms = clock()) {
         lane.update(ms, frames(ms));
       },
-      dispose: lane.dispose,
+      dispose: () => lane.dispose(),
     };
   }
 
@@ -65,6 +65,8 @@ export function createRenderer(
     panel.dataset.lane = group.map((v) => v.id).join(' ');
     panel.style.cssText =
       'position:absolute;inset-inline:0;display:grid;grid-template-rows:auto minmax(0,1fr)';
+    // Keep solo text stationary when a shared cue enters the preview.
+    panel.style.height = shared ? '30%' : groups.length === 3 ? '35%' : '50%';
     if (index === 1) panel.style.bottom = '0';
     else panel.style.top = shared ? '35%' : '0';
     const title = document.createElement('div');
@@ -89,11 +91,9 @@ export function createRenderer(
     return { panel, shared, lane };
   });
   function show(ms: number, frame: Frame) {
-    // Reserve the middle row for unison as soon as either voice expects it.
     const together = [...frame.active, ...frame.upcoming].some((c) => c.voiceIds.length === 2);
     for (const { panel, shared, lane } of lanes) {
       panel.style.visibility = shared && !together ? 'hidden' : 'visible';
-      panel.style.height = shared ? '30%' : together ? '35%' : '50%';
       lane.update(ms, frame);
     }
   }
