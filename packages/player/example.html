@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaraXML local player</title>
+<style>
+  body { max-width: 40rem; margin: 2rem auto; font: 1.2rem system-ui; }
+  main { height: 55vh; font-size: 2rem; }
+</style>
+<label>Local KaraXML <input disabled type="file" accept=".xml"></label>
+<button type="button">Dispose</button>
+<main></main>
+<script type="module">
+  import { parse } from '../core/dist/browser.js';
+  import { createPlayer } from './dist/index.js';
+
+  const host = document.querySelector('main');
+  const input = document.querySelector('input');
+  let player;
+  document.querySelector('button').onclick = () => {
+    player?.dispose();
+    host.replaceChildren();
+    input.value = '';
+  };
+  const clicks = await (await fetch('../../apps/demo/clicks.mp3')).blob();
+  input.disabled = false;
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    player?.dispose();
+    host.replaceChildren();
+    if (file.size > 1048576) {
+      host.textContent = 'Choose a file up to 1 MiB.';
+      return;
+    }
+    const result = parse(await file.text());
+    if (input.files[0] !== file) return;
+    if (result.ok) player = createPlayer(host, result.value, clicks);
+    else host.textContent = result.error.code + ' ' + result.error.path;
+  };
+</script>
+</html>

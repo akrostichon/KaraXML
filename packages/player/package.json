@@ -1,0 +1,13 @@
+{
+  "name": "@karaxml/player",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:deps": "npm --prefix ../renderer run build",
+    "typecheck": "npm run build:deps && tsc --noEmit",
+    "build": "npm run build:deps && tsc",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": { "@karaxml/renderer": "0.0.0" }
+}
