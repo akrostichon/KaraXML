@@ -22,3 +22,5 @@ jobs:
       - run: npm run test:browser
         env:
           CHROME_BIN: /usr/bin/google-chrome
+      - run: npm run test:coverage
+      - run: cat coverage.md >> "$GITHUB_STEP_SUMMARY"
