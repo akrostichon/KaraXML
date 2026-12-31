@@ -57,7 +57,7 @@ compiled CLI and uses the existing demo MP3 in Chromium.
 ## Count-ins
 
 A short gradient approaches the first word during the final 1.5 seconds
-of any gap before a line. Touching lines have no lead-in. Reduced motion
+of any gap before a line, replacing the countdown at that instant. Touching lines have no lead-in. Reduced motion
 keeps this marker still. The centered countdown has a fixed rail no wider
 than 13 em or 64% of the lane. The fill shrinks over the final three seconds of a gap of at least three
 seconds before a cue, including the intro. Reduced motion keeps it full.
