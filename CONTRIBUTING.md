@@ -48,6 +48,17 @@ Add a private package.json under packages/* or apps/* and run
 `npm install --package-lock-only` at the root. Commit the updated lockfile.
 Confirm the new workspace appears in the output of `npm run check`.
 
+## Architecture checks
+
+Run `npm run check:contracts` for manifests and synthetic lint cases, then
+`npm run check` for typed source checks. Keep pure core and converter code free of
+browser APIs and clocks. Use the core browser and Node adapters for platform XML.
+Declare direct ESM imports and register test files with literal paths or globs.
+Player browser tests also exercise renderer. Run `npm run check:builds` after
+`npm ci` to reproduce CI's isolated builds. This uses the populated npm cache offline
+and a temporary workspace copy, trading extra compile time for order independence.
+The checks reuse Node and ESLint without adding dependencies.
+
 ## Source checks
 
 On Node 24 run `npm ci`, then `npm run check` in Bash or PowerShell. Typechecking builds
