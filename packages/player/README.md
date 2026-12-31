@@ -36,9 +36,10 @@ view.dispose();       // leaves host audio alone
 Use a validated Song and known duration. The renderer lays out chronological
 lines once, exposes voice labels on groups and marks active spans with
 aria-current and an underline. Scrolling snaps to the measured fragment.
-A dot bounces once per cue. Wrapped lines stay highlighted as one cue while
-the dot visits each fragment for an equal fraction of the interval. Reduced
-motion pins it to the first fragment and suppresses bouncing.
+A cyan fill follows absolute media time across each timed span and stays
+on completed text. A wrapped cue uses measured widths to follow the text.
+Reduced motion marks the whole active cue immediately. Forced colors
+retain the underline without a gradient.
 Geometry is refreshed on resize and font loading. Separate duet lanes,
 and rest bars are later features.
 
@@ -47,7 +48,7 @@ Pass an optional final argument to either factory, for example
 [0.1 preferences](../../spec/0.1/README.md) per property over centered,
 inherited-color sans-serif defaults, then host and user values. Invalid
 overrides are ignored. The default underline is double. Highlight adds a
-background to a single underline. None hides the dot while retaining a
+tint to a single underline. None disables the fill while retaining a
 single underline for accessibility.
 
 Run `npm run check` then `CHROME_BIN=/usr/bin/chromium npm run test:browser`
