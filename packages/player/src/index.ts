@@ -1,7 +1,7 @@
-import { createRenderer, type Song } from '../../renderer/dist/index.js';
+import { createRenderer, type RendererOptions, type Song } from '../../renderer/dist/index.js';
 
 /** Mount native controls and lyrics for one local MP3. */
-export function createPlayer(host: HTMLElement, song: Song, mp3: Blob) {
+export function createPlayer(host: HTMLElement, song: Song, mp3: Blob, preferences?: RendererOptions) {
   const audio = document.createElement('audio');
   const panel = document.createElement('div');
   panel.style.cssText = 'display:flex;flex-direction:column;height:100%';
@@ -55,7 +55,7 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob) {
     'loadedmetadata',
     () => {
       try {
-        view = createRenderer(lyrics, song, Math.round(audio.duration * 1000), clock);
+        view = createRenderer(lyrics, song, Math.round(audio.duration * 1000), clock, preferences);
         audio.controls = true;
       } catch (error) {
         fail(String(error));
