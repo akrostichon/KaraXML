@@ -174,10 +174,15 @@ try {
     )
       throw Error('Style precedence');
     custom.dispose();
-    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
+    const rest = createRenderer(host, song, 10000, () => 2250, { countIn: { minimumMs: 2000 } });
     const bar = host.querySelector('[data-count-in]');
-    if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
+    if (bar.hidden || bar.style.transform !== 'scaleX(0.875)') throw Error('Half rest');
     const entry = host.querySelector('[data-entry]');
+    rest.renderAt(2499);
+    if (bar.hidden || !entry.hidden) throw Error('Early handoff');
+    rest.renderAt(2500);
+    if (!bar.hidden || entry.hidden) throw Error('Overlapping indicators');
+    rest.renderAt(3000);
     if (!entry || entry.hidden) throw Error('Missing approach');
     if (bar.parentElement.offsetWidth > host.clientWidth * 0.7) throw Error('Oversized count-in');
     const before = entry.getBoundingClientRect().left;

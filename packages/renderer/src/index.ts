@@ -162,6 +162,7 @@ export function createRenderer(
       const y = `calc(${anchor.y}px - ${anchor.room < 0.8 ? 1.2 : 0.41}em)`;
       entry.style.transform = `translate(${x},${y}) scaleX(${anchor.rtl ? -1 : 1})`;
       entry.hidden = false;
+      rail.hidden = bar.hidden = true;
     }
     const parts = target && positions.get(target);
     const progress = cue ? (ms - cue.start) / (cue.end - cue.start) : 0;
