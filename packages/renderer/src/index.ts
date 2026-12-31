@@ -43,20 +43,16 @@ export function createRenderer(
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
   content.style.cssText = 'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding-block:.5em';
-  const dot = document.createElement('div');
-  dot.dataset.marker = '';
-  dot.setAttribute('aria-hidden', 'true');
-  dot.style.cssText =
-    'position:absolute;top:0;left:0;width:.26em;height:.26em;border-radius:50%;background:currentColor;pointer-events:none';
-  content.append(dot);
   viewport.append(content);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const contrast = matchMedia('(forced-colors: active)');
   const styles = new Map(song.styles.map((style) => [style.id, style]));
   const tracks = new Map(
     song.tracks.map((track) => [track, resolveStyle(styles.get(track.style ?? ''), options)]),
   );
   const labels = new Map(song.voices.map((v) => [v.id, v.label]));
   const nodes = new Map<string, HTMLSpanElement>();
+  const ordered: { start: number; node: HTMLSpanElement }[] = [];
   const lines = song.tracks.flatMap((track) => track.lines.map((line) => ({ track, line })));
   lines.sort((a, b) => a.line.spans[0]!.start - b.line.spans[0]!.start);
   for (const { track, line } of lines) {
@@ -73,6 +69,7 @@ export function createRenderer(
       const node = document.createElement('span');
       node.textContent = span.text;
       nodes.set(span.path, node);
+      if (style.marker !== 'none') ordered.push({ start: span.start, node });
       row.append(node);
     }
     content.append(row);
@@ -81,19 +78,46 @@ export function createRenderer(
   let disposed = false;
   let sample = clock();
   let active: HTMLSpanElement[] = [];
-  const positions = new Map<HTMLSpanElement, { x: number; y: number; top: number }[]>();
+  ordered.sort((a, b) => a.start - b.start);
+  let cursor = 0;
+  const positions = new Map<HTMLSpanElement, { end: number; top: number }[]>();
+
+  function paint(node: HTMLSpanElement, fraction: number | null) {
+    if (node.parentElement!.dataset.indicator === 'none') return;
+    if (fraction === null || contrast.matches) {
+      node.style.removeProperty('--progress');
+      node.style.backgroundImage = '';
+      node.style.backgroundClip = '';
+      node.style.webkitTextFillColor = '';
+      return;
+    }
+    if (!node.style.backgroundImage) {
+      node.style.backgroundImage =
+        'linear-gradient(var(--direction), #36d6ff var(--progress), currentColor var(--progress))';
+      node.style.backgroundClip = 'text';
+      node.style.webkitTextFillColor = 'transparent';
+    }
+    node.style.setProperty('--progress', fraction * 100 + '%');
+  }
+
   function renderAt(ms = clock()) {
     if (disposed) return;
     const state = timeline.stateAt(ms);
     sample = ms;
     const next = state.active.map((cue) => nodes.get(cue.path)!);
+    // Only visit crossed onsets, including skipped cues and backward seeks.
+    while (cursor < ordered.length && ordered[cursor]!.start <= ms) paint(ordered[cursor++]!.node, 1);
+    while (cursor && ordered[cursor - 1]!.start > ms) paint(ordered[--cursor]!.node, null);
     for (const node of active) {
       if (next.includes(node)) continue;
+      if (node.style.backgroundImage) paint(node, 1);
       node.removeAttribute('aria-current');
       node.style.textDecoration = '';
       node.style.backgroundColor = '';
     }
-    for (const node of next) {
+    for (const cue of state.active) {
+      const node = nodes.get(cue.path)!;
+      paint(node, motion.matches ? 1 : (ms - cue.start) / (cue.end - cue.start));
       if (active.includes(node)) continue;
       node.setAttribute('aria-current', 'true');
       const mode = node.parentElement!.dataset.indicator;
@@ -105,18 +129,11 @@ export function createRenderer(
     const cue = state.active[0];
     const parts = target && positions.get(target);
     const progress = cue ? (ms - cue.start) / (cue.end - cue.start) : 0;
-    const point = parts?.[motion.matches ? 0 : Math.floor(progress * parts.length)];
+    const point = parts?.find((part) => progress < part.end) ?? parts?.at(-1);
     const top = point?.top ?? Number.MAX_SAFE_INTEGER;
     if (top !== lastTop) {
       viewport.scrollTop = top;
       lastTop = top;
-    }
-    const row = target?.parentElement;
-    dot.hidden = !cue || !point || row?.dataset.indicator === 'none';
-    if (point && !dot.hidden) {
-      const lift = motion.matches ? 0 : Math.sin(Math.PI * progress) * 0.22;
-      dot.style.color = row!.style.color;
-      dot.style.transform = `translate(calc(${point.x}px - 50%),calc(${point.y}px - 100% - ${lift}em))`;
     }
   }
 
@@ -126,11 +143,18 @@ export function createRenderer(
     const inset = viewport.clientHeight / 3;
     const origin = content.getBoundingClientRect();
     for (const node of nodes.values()) {
+      const rects = Array.from(node.getClientRects());
+      const width = rects.reduce((sum, rect) => sum + rect.width, 0);
+      let offset = 0;
+      node.style.setProperty(
+        '--direction',
+        getComputedStyle(node).direction === 'rtl' ? 'to left' : 'to right',
+      );
       positions.set(
         node,
-        Array.from(node.getClientRects(), (rect) => {
-          const y = rect.top - origin.top;
-          return { x: rect.left - origin.left + rect.width / 2, y, top: Math.max(0, y - inset) };
+        rects.map((rect) => {
+          offset += rect.width;
+          return { end: width ? offset / width : 1, top: Math.max(0, rect.top - origin.top - inset) };
         }),
       );
     }
@@ -139,6 +163,11 @@ export function createRenderer(
   }
 
   const refresh = () => renderAt(sample);
+  function refreshContrast() {
+    for (let i = 0; i < cursor; i++) paint(ordered[i]!.node, 1);
+    refresh();
+  }
+  contrast.addEventListener('change', refreshContrast);
   motion.addEventListener('change', refresh);
   host.append(viewport);
   const observer = new ResizeObserver(measure);
@@ -151,6 +180,7 @@ export function createRenderer(
     dispose() {
       disposed = true;
       observer.disconnect();
+      contrast.removeEventListener('change', refreshContrast);
       motion.removeEventListener('change', refresh);
       document.fonts.removeEventListener('loadingdone', measure);
       viewport.remove();

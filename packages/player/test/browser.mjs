@@ -65,21 +65,17 @@ try {
       document.fonts.dispatchEvent(new Event('loadingdone'));
       for (const ms of [999, 1000, 1250, 1500, 2000, 4000, 9999, 10000, 1000]) {
         view.renderAt(ms);
-        const dot = host.querySelector('[data-marker]');
         const cue = host.querySelector('[aria-current]');
-        if (!dot || dot.hidden !== !cue) throw Error('Marker visibility ' + ms);
+        const first = host.querySelector('[role=group] span');
+        const fill = (node) => node.style.getPropertyValue('--progress');
+        if (fill(first) !== (ms < 1000 ? '' : ms === 1000 ? '0%' : ms === 1250 ? '50%' : '100%'))
+          throw Error('Wrong fill after seek ' + ms);
         if (cue) {
-          const box = dot.getBoundingClientRect();
-          const x = box.left + box.width / 2;
+          if (getComputedStyle(cue).backgroundClip !== 'text') throw Error('Missing text fill');
           const rects = Array.from(cue.getClientRects());
           const target = ms === 9999 ? rects.at(-1) : rects[0];
-          if (
-            Math.abs(x - target.left - target.width / 2) > 1 ||
-            box.bottom > target.top + 1 ||
-            box.top < host.getBoundingClientRect().top ||
-            box.bottom > host.getBoundingClientRect().bottom
-          )
-            throw Error('Anchor ' + ms);
+          const bounds = host.getBoundingClientRect();
+          if (target.top < bounds.top || target.bottom > bounds.bottom) throw Error('Scroll ' + ms);
         }
       }
     }, width);
@@ -103,7 +99,7 @@ try {
       await page.evaluate(() => {
         const position = (ms) => {
           view.renderAt(ms);
-          return host.querySelector('[data-marker]').style.transform;
+          return host.querySelector('[aria-current]').style.getPropertyValue('--progress');
         };
         return position(1000) === position(1250);
       }),
@@ -170,7 +166,7 @@ try {
       row.style.color !== 'rgb(171, 205, 239)' ||
       row.style.fontFamily !== 'monospace' ||
       row.style.textAlign !== 'start' ||
-      !host.querySelector('[data-marker]').hidden
+      row.firstChild.style.backgroundImage
     )
       throw Error('Style precedence');
     custom.dispose();
