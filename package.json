@@ -13,12 +13,14 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && node --test spec/*/*.test.mjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "check": "npm run check:contracts && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
     "test:browser": "npm run test:browser --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:builds": "node scripts/independent.mjs",
+    "check:contracts": "node scripts/contracts.mjs && node --test scripts/contracts.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
