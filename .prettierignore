@@ -1,0 +1,7 @@
+**/fixtures/
+**/dist/
+**/coverage/
+package-lock.json
+**/*.xml
+**/*.xsd
+spec/*/examples/

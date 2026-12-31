@@ -15,7 +15,7 @@ const reasons = {
   UNSUPPORTED_VERSION: /attribute 'version'.*fixed value/,
   EMPTY_TEXT: /}syllable'.*pattern/,
   INVALID_STYLE: /attribute 'color'.*pattern/,
-  UNKNOWN_ELEMENT: /}break'.*not expected/
+  UNKNOWN_ELEMENT: /}break'.*not expected/,
 };
 
 for (const dir of ['examples', 'valid', 'invalid']) {
@@ -28,7 +28,7 @@ for (const dir of ['examples', 'valid', 'invalid']) {
 }
 
 test('every example and fixture has exactly one expectation', () => {
-  const names = ['valid', 'structural', 'semantic'].flatMap(group => Object.keys(expected[group]));
+  const names = ['valid', 'structural', 'semantic'].flatMap((group) => Object.keys(expected[group]));
   assert.deepEqual(names.sort(), [...cases.keys()].sort());
 });
 
@@ -48,7 +48,7 @@ for (const [name, path] of cases) {
 
 test('the timing guide uses valid 0.1 XML', async () => {
   const guide = readFileSync(new URL('../../docs/timing.md', spec), 'utf8');
-  const xml = Array.from(guide.matchAll(/```xml\r?\n([\s\S]*?)```/g), match => match[1]);
+  const xml = Array.from(guide.matchAll(/```xml\r?\n([\s\S]*?)```/g), (match) => match[1]);
   assert.ok(xml.length > 0);
   const result = await validateXML({ xml, schema: [schema] });
   assert.equal(result.valid, true, result.rawOutput);

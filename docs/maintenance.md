@@ -1,12 +1,12 @@
 # Maintenance policy
 
-| Question | Authoritative source |
-| --- | --- |
-| What work remains? | GitHub issues and their dependencies |
-| Why was an approach chosen? | Decision records |
-| How does a version behave? | Versioned specification once available, with executable conformance fixtures |
-| How do I verify a change? | CONTRIBUTING.md and npm run check |
-| How do I ship it? | [Release playbook](release.md) |
+| Question                    | Authoritative source                                                         |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| What work remains?          | GitHub issues and their dependencies                                         |
+| Why was an approach chosen? | Decision records                                                             |
+| How does a version behave?  | Versioned specification once available, with executable conformance fixtures |
+| How do I verify a change?   | CONTRIBUTING.md and npm run check                                            |
+| How do I ship it?           | [Release playbook](release.md)                                               |
 
 Keep the README as an index. Avoid parallel status tables, copied issue bodies, remote fixture downloads and scheduled external link checks. Update affected examples in the same change.
 

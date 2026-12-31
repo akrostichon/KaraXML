@@ -30,8 +30,7 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob) {
   function tick() {
     stop();
     sample();
-    if (playing && !document.hidden && !audio.paused && !audio.seeking)
-      frame = requestAnimationFrame(tick);
+    if (playing && !document.hidden && !audio.paused && !audio.seeking) frame = requestAnimationFrame(tick);
   }
   function freeze() {
     playing = false;
@@ -52,19 +51,27 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob) {
     lyrics.textContent = message;
   }
 
-  audio.addEventListener('loadedmetadata', () => {
-    try {
-      view = createRenderer(lyrics, song, Math.round(audio.duration * 1000), clock);
-      audio.controls = true;
-    } catch (error) {
-      fail(String(error));
-    }
-  }, { ...options, once: true });
+  audio.addEventListener(
+    'loadedmetadata',
+    () => {
+      try {
+        view = createRenderer(lyrics, song, Math.round(audio.duration * 1000), clock);
+        audio.controls = true;
+      } catch (error) {
+        fail(String(error));
+      }
+    },
+    { ...options, once: true },
+  );
   audio.addEventListener('error', () => fail('Cannot play this local MP3.'), options);
-  audio.addEventListener('playing', () => {
-    playing = true;
-    tick();
-  }, options);
+  audio.addEventListener(
+    'playing',
+    () => {
+      playing = true;
+      tick();
+    },
+    options,
+  );
   for (const event of ['pause', 'waiting', 'ended']) audio.addEventListener(event, freeze, options);
   for (const event of ['seeking', 'seeked', 'ratechange']) audio.addEventListener(event, tick, options);
   document.addEventListener('visibilitychange', tick, options);

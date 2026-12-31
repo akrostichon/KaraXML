@@ -36,18 +36,18 @@ Each row lists the complete vocabulary. Children appear in the stated
 order. A question mark means optional, a plus means one or more, and “or” separates
 alternatives. Attribute order is immaterial.
 
-| Element | Required attributes | Optional attributes | Content |
-| --- | --- | --- | --- |
-| song | version | — | styles? voices tracks |
-| styles | — | — | style+ |
-| style | id | color, font, align, marker | empty |
-| voices | — | — | voice+ |
-| voice | id, label | — | empty |
-| tracks | — | — | track+ |
-| track | id, voices | style | line+ |
-| line | — | — | (word or syllable)+ |
-| word | — | — | syllable+ |
-| syllable | start | end | character data |
+| Element  | Required attributes | Optional attributes        | Content               |
+| -------- | ------------------- | -------------------------- | --------------------- |
+| song     | version             | —                          | styles? voices tracks |
+| styles   | —                   | —                          | style+                |
+| style    | id                  | color, font, align, marker | empty                 |
+| voices   | —                   | —                          | voice+                |
+| voice    | id, label           | —                          | empty                 |
+| tracks   | —                   | —                          | track+                |
+| track    | id, voices          | style                      | line+                 |
+| line     | —                   | —                          | (word or syllable)+   |
+| word     | —                   | —                          | syllable+             |
+| syllable | start               | end                        | character data        |
 
 IDs match `[A-Za-z_][A-Za-z0-9._-]*` in full and are unique across the
 document, including tracks. Assign IDs deterministically and keep them stable when editing. A voice is a
@@ -123,20 +123,20 @@ No audio file is needed to reproduce the interval calculations.
   Voice a rests from 4000 to 8000 and b from 0 to 2000. Omitting the end
   on “Ready?” would extend it to D and conflict with the chorus.
 
-| Example | Track | Voices | Decoded text | Start (ms) | Exclusive end (ms) |
-| --- | --- | --- | --- | ---: | ---: |
-| duet | upper | a | `High` | 1000 | 3000 |
-| duet | upper | a | `Above!` | 3000 | 4000 |
-| duet | lower | b | `Below!` | 2000 | 5000 |
-| line | verse | lead | `Café & moonlight!` | 1000 | 3200 |
-| shared | call | a | `Ready?` | 500 | 2000 |
-| shared | chorus | a b | `Together!` | 2000 | 4000 |
-| shared | reply | b | `Again!` | 4000 | 8000 |
-| words | solo | lead | `Hel` | 1000 | 1250 |
-| words | solo | lead | `lo` | 1250 | 1600 |
-| words | solo | lead | `Sun` | 6000 | 6200 |
-| words | solo | lead | `ny` | 6200 | 6500 |
-| words | solo | lead | ` day!` | 6500 | 8000 |
+| Example | Track  | Voices | Decoded text        | Start (ms) | Exclusive end (ms) |
+| ------- | ------ | ------ | ------------------- | ---------: | -----------------: |
+| duet    | upper  | a      | `High`              |       1000 |               3000 |
+| duet    | upper  | a      | `Above!`            |       3000 |               4000 |
+| duet    | lower  | b      | `Below!`            |       2000 |               5000 |
+| line    | verse  | lead   | `Café & moonlight!` |       1000 |               3200 |
+| shared  | call   | a      | `Ready?`            |        500 |               2000 |
+| shared  | chorus | a b    | `Together!`         |       2000 |               4000 |
+| shared  | reply  | b      | `Again!`            |       4000 |               8000 |
+| words   | solo   | lead   | `Hel`               |       1000 |               1250 |
+| words   | solo   | lead   | `lo`                |       1250 |               1600 |
+| words   | solo   | lead   | `Sun`               |       6000 |               6200 |
+| words   | solo   | lead   | `ny`                |       6200 |               6500 |
+| words   | solo   | lead   | ` day!`             |       6500 |               8000 |
 
 Codex authored the four XML examples and expected data for KaraXML issue #5.
 These original fixtures are dedicated under [CC0 1.0](../../LICENSES/CC0-1.0.txt).

@@ -40,12 +40,12 @@ The spans are "Blue " (1000–1500), "sky!" (1500–2000) and "Again"
 Catch `LrcError` and inspect `code` and one-based source `line` (1 for
 document-wide errors). Conversion stops without returning partial XML.
 
-| Code | Cause |
-| --- | --- |
-| INVALID_TIMESTAMP | Missing or malformed timestamp, negative result or unsafe integer |
-| DUPLICATE_TIMESTAMP | Multiple marks at the same millisecond |
-| OUT_OF_ORDER | Inline mark earlier than the preceding mark |
-| INVALID_OFFSET | Repeated, malformed or unsafe offset |
-| INVALID_TEXT | Illegal XML character or whitespace-only span |
-| NO_LYRICS | No visible timed text |
-| LIMIT | Over 1 MiB UTF-8 input, expanded line payload or XML, over 20,000 expanded marks or XML tags |
+| Code                | Cause                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| INVALID_TIMESTAMP   | Missing or malformed timestamp, negative result or unsafe integer                            |
+| DUPLICATE_TIMESTAMP | Multiple marks at the same millisecond                                                       |
+| OUT_OF_ORDER        | Inline mark earlier than the preceding mark                                                  |
+| INVALID_OFFSET      | Repeated, malformed or unsafe offset                                                         |
+| INVALID_TEXT        | Illegal XML character or whitespace-only span                                                |
+| NO_LYRICS           | No visible timed text                                                                        |
+| LIMIT               | Over 1 MiB UTF-8 input, expanded line payload or XML, over 20,000 expanded marks or XML tags |

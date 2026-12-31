@@ -24,20 +24,19 @@ A syllable is the smallest **timed text span** supplied by the author. A basic L
 - Measure rests across all tracks assigned to each voice, including shared parts. Render a shared part once.
 - A positive offset delays lyrics. A device correction of +100 ms samples the timeline at media time minus 100 ms. An editor shift adds 100 ms to explicit timestamps once. Never bake device settings into exported lyrics.
 
-
 ## Import and edge cases
 
 Convert each timestamped LRC text span to one syllable. A basic line stays intact. Inline marks delimit smaller spans. Expand repeated line timestamps, scale fractional seconds by their precision and apply source offset once. Preserve spaces and punctuation across inline boundaries. Escape XML text. Empty marks close the preceding span without creating a visible cue. Never infer linguistic divisions or distribute missing timestamps by character count.
 
 Keep each track ordered. Different tracks may overlap across independent voices. Use nonnegative safe integers for timestamps. Reject invalid numbers and report ambiguous or conflicting same-track data instead of silently discarding it. Reject duplicate starts within a track and overlapping spans assigned to the same voice.
 
-| Media time | Expected state for the example |
-| --- | --- |
-| 999 | Before first cue |
-| 1000 to 1249 | Hel |
-| 1250 to 1599 | lo |
-| 1600 to 5999 | Rest |
-| 6000 until media end, exclusive | Here we go! |
+| Media time                      | Expected state for the example |
+| ------------------------------- | ------------------------------ |
+| 999                             | Before first cue               |
+| 1000 to 1249                    | Hel                            |
+| 1250 to 1599                    | lo                             |
+| 1600 to 5999                    | Rest                           |
+| 6000 until media end, exclusive | Here we go!                    |
 
 A global editor shift must preview the result, reject negative timestamps atomically and allow undo. Test both signs and verify that an omitted end remains omitted. A final interval stays bounded by the media duration.
 

@@ -3,7 +3,7 @@ type Clock = EventTarget & Pick<HTMLMediaElement, 'currentTime' | 'paused' | 'se
 export function follow(
   media: Clock,
   renderAt: (ms: number, frameMs?: number) => void,
-  frames: Pick<Window, 'requestAnimationFrame' | 'cancelAnimationFrame'> = window
+  frames: Pick<Window, 'requestAnimationFrame' | 'cancelAnimationFrame'> = window,
 ): () => void {
   const events = new AbortController();
   let pending: number | undefined;
