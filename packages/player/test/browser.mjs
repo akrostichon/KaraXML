@@ -84,10 +84,19 @@ try {
       }
     }, width);
   }
-  await page.evaluate(() => {
-    host.style.width = '320px';
-    host.style.height = '180px';
-  });
+  // Wait for the renderer to refresh its 4K geometry before checking overflow.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const observer = new ResizeObserver(() => {
+          observer.disconnect();
+          requestAnimationFrame(() => resolve());
+        });
+        observer.observe(host);
+        host.style.width = '320px';
+        host.style.height = '180px';
+      }),
+  );
   for (const reduced of [false, true]) {
     await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
     assert.equal(
