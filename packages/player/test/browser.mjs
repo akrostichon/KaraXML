@@ -174,6 +174,12 @@ try {
     )
       throw Error('Style precedence');
     custom.dispose();
+    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
+    const bar = host.querySelector('[data-count-in]');
+    if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
+    rest.renderAt(4000);
+    if (!bar.hidden) throw Error('Late count-in');
+    rest.dispose();
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);

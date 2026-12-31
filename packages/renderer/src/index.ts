@@ -1,4 +1,4 @@
-import { createTimeline, type Song } from '../../core/dist/index.js';
+import { createTimeline, type CountInOptions, type Song } from '../../core/dist/index.js';
 
 export type { Song };
 
@@ -9,6 +9,7 @@ export interface Preferences {
   marker?: 'underline' | 'highlight' | 'none';
 }
 export interface RendererOptions {
+  countIn?: CountInOptions;
   host?: Preferences;
   user?: Preferences;
 }
@@ -43,7 +44,14 @@ export function createRenderer(
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
   content.style.cssText = 'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding-block:.5em';
-  viewport.append(content);
+  const strip = document.createElement('div');
+  strip.style.cssText = 'position:sticky;top:0;height:0;z-index:1;pointer-events:none';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'height:5px;background:currentColor;transform-origin:left';
+  bar.dataset.countIn = '';
+  bar.setAttribute('aria-hidden', 'true');
+  strip.append(bar);
+  viewport.append(strip, content);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active)');
   const styles = new Map(song.styles.map((style) => [style.id, style]));
@@ -103,6 +111,9 @@ export function createRenderer(
   function renderAt(ms = clock()) {
     if (disposed) return;
     const state = timeline.stateAt(ms);
+    const countdown = timeline.countInsAt(ms, options.countIn)[0];
+    bar.hidden = !countdown;
+    if (countdown) bar.style.transform = 'scaleX(' + (motion.matches ? 1 : countdown.remaining) + ')';
     sample = ms;
     const next = state.active.map((cue) => nodes.get(cue.path)!);
     // Only visit crossed onsets, including skipped cues and backward seeks.

@@ -54,3 +54,12 @@ single underline for accessibility.
 Run `npm run check` then `CHROME_BIN=/usr/bin/chromium npm run test:browser`
 on Debian. The integration test converts original synthetic LRC via the
 compiled CLI and uses the existing demo MP3 in Chromium.
+
+## Count-ins
+
+The bar shrinks over the final three seconds of a gap of at least three
+seconds before a cue, including the intro. Reduced motion keeps it full.
+Pass `{ countIn: false }` to hide it or `{ countIn: { minimumMs: 4000,
+leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
+boundary. An omitted end extends to the next onset or media end, so mark
+rests explicitly. Timestamps alone cannot reveal an unmarked rest.
