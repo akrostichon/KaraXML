@@ -180,8 +180,21 @@ try {
     const entry = host.querySelector('[data-entry]');
     rest.renderAt(2499);
     if (bar.hidden || !entry.hidden) throw Error('Early handoff');
+    const targetLine = host.querySelectorAll('[role=group]')[1];
+    const slot = bar.parentElement.parentElement;
+    const rect = slot.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(targetLine).lineHeight);
+    const lineTop = targetLine.getBoundingClientRect().top;
+    if (
+      slot.nextElementSibling !== targetLine ||
+      Math.abs(rect.height - lineHeight) > 1 ||
+      Math.abs(rect.bottom - lineTop) > 1 ||
+      rect.top < host.getBoundingClientRect().top - 1
+    )
+      throw Error('Countdown must occupy one line above the upcoming lyrics');
     rest.renderAt(2500);
     if (!bar.hidden || entry.hidden) throw Error('Overlapping indicators');
+    if (Math.abs(targetLine.getBoundingClientRect().top - lineTop) > 1) throw Error('Handoff moved lyrics');
     rest.renderAt(3000);
     if (!entry || entry.hidden) throw Error('Missing approach');
     if (bar.parentElement.offsetWidth > host.clientWidth * 0.7) throw Error('Oversized count-in');
@@ -251,6 +264,13 @@ try {
       staggered.renderAt(ms);
       const upper = host.querySelector('[data-lane=a]');
       const lower = host.querySelector('[data-lane=b]');
+      const slotB = lower.querySelector('[data-count-in]').parentElement.parentElement;
+      if (
+        slotB.nextElementSibling !== lower.querySelector('[role=group]') ||
+        slotB.getBoundingClientRect().top < lower.getBoundingClientRect().top - 1 ||
+        upper.querySelector('[data-count-in]').parentElement.parentElement === slotB
+      )
+        throw Error('Wrong duet countdown row');
       if (
         upper.querySelector('[data-entry]').hidden !== ms >= 1000 ||
         !upper.querySelector('[data-count-in]').hidden ||
