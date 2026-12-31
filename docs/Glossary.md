@@ -9,7 +9,7 @@ show how they fit together.
 | Song                  | One lyrics document paired with a local MP3 of the same stem.                                                |
 | Voice                 | A singer role that can participate in several tracks. Its ID identifies it and its label names it on screen. |
 | Track                 | An ordered sequence of lines assigned to a fixed set of voices. All tracks use the same MP3 clock.           |
-| Shared track          | One sequence sung by multiple voices together. Each cue appears once and counts for every listed voice.      |
+| Shared track          | One sequence sung by multiple voices together. Each cue is stored once and displayed per voice.              |
 | Line                  | A display group of words or individual timed spans.                                                          |
 | Word                  | An optional grouping of spans supplied by the author.                                                        |
 | Syllable, span or cue | The smallest timed text unit supplied by the author. It can contain an entire line.                          |

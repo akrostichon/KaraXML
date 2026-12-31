@@ -56,9 +56,12 @@ compiled CLI and uses the existing demo MP3 in Chromium.
 
 ## Count-ins
 
-The bar shrinks over the final three seconds of a gap of at least three
+A short gradient approaches the first word during the final 1.5 seconds
+of any gap before a line. Touching lines have no lead-in. Reduced motion
+keeps this marker still. The centered countdown has a fixed rail no wider
+than 13 em or 64% of the lane. The fill shrinks over the final three seconds of a gap of at least three
 seconds before a cue, including the intro. Reduced motion keeps it full.
-Pass `{ countIn: false }` to hide it or `{ countIn: { minimumMs: 4000,
+Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 4000,
 leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
 boundary. An omitted end extends to the next onset or media end, so mark
 rests explicitly. Timestamps alone cannot reveal an unmarked rest.
@@ -67,6 +70,6 @@ rests explicitly. Timestamps alone cannot reveal an unmarked rest.
 
 Two referenced voices get labeled upper and lower lanes in declaration
 order, with cyan and pink fills. Count-ins follow each voice independently.
-A shared track appears once in a gold middle lane when upcoming or active.
+A shared cue is stored once and displayed in both lanes in their own colors.
 Both solo lanes remain available for the next entries. The 0.1 overlap
 rule still applies. More than two referenced voices raise a RangeError.

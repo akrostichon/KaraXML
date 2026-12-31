@@ -177,8 +177,18 @@ try {
     const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
     const bar = host.querySelector('[data-count-in]');
     if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
+    const entry = host.querySelector('[data-entry]');
+    if (!entry || entry.hidden) throw Error('Missing approach');
+    if (bar.parentElement.offsetWidth > host.clientWidth * 0.7) throw Error('Oversized count-in');
+    const before = entry.getBoundingClientRect().left;
+    rest.renderAt(3900);
+    if (entry.getBoundingClientRect().left <= before) throw Error('No approach');
+    rest.renderAt(1500);
+    if (!entry.hidden) throw Error('Continuous cue');
+    rest.renderAt(500);
+    if (entry.hidden || !bar.hidden) throw Error('Short intro');
     rest.renderAt(4000);
-    if (!bar.hidden) throw Error('Late count-in');
+    if (!bar.hidden || !entry.hidden) throw Error('Late indicator');
     rest.dispose();
     const duet = structuredClone(song);
     duet.voices = [
@@ -206,16 +216,16 @@ try {
       track('both', ['a', 'b'], [[5000, 6000, 'Together']]),
     ];
     const pair = createRenderer(host, duet, 10000, () => 0);
-    if (host.querySelectorAll('[data-lane]').length !== 3) throw Error('Missing duet lanes');
-    if (host.textContent.split('Together').length !== 2) throw Error('Duplicate shared text');
+    if (host.querySelectorAll('[data-lane]').length !== 2) throw Error('Missing duet lanes');
+    if (host.textContent.split('Together').length !== 3) throw Error('Missing shared copy');
     const upperHeight = host.querySelector('[data-lane=a]').clientHeight;
     for (const [ms, expected] of [
-      [5000, 'Together'],
+      [5000, 'TogetherTogether'],
       [6000, 'Return'],
       [4000, 'AAB'],
       [3000, 'B'],
       [1000, 'A'],
-      [5999, 'Together'],
+      [5999, 'TogetherTogether'],
       [0, 'A'],
     ]) {
       pair.renderAt(ms);
