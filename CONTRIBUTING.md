@@ -63,3 +63,10 @@ ESLint, its JS rules and Node globals check scripts. typescript-eslint loads Typ
 projects for promise and unsafe operation checks, adding memory and startup cost.
 Keep its supported compiler and ESLint versions aligned. Review formatting changes
 when updating Prettier. These tools are development dependencies only.
+
+## Coverage and updates
+
+After `npm ci`, run `npm run test:coverage` on Node 24. See the native file report
+and `coverage.md` (also published to the CI job summary). See the
+[baseline and update policy](docs/maintenance.md#node-coverage-baseline).
+Keep advisory checks separate from local regression tests.

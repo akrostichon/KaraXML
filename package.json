@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:coverage": "npm run build:coverage --workspaces --if-present && node --test --experimental-test-coverage --test-coverage-include=\"**/src/**/*.ts\" --test-coverage-include=\"**/cli/dist/*.js\" --test-coverage-include=\"**/cli/bin/*.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/coverage.mjs --test-reporter-destination=coverage.md \"packages/**/*.test.mjs\" \"apps/**/*.test.mjs\" \"spec/**/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
