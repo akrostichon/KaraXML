@@ -247,13 +247,18 @@ try {
     pair.dispose();
     duet.tracks[0].lines[0].spans[0].start = 1000;
     const staggered = createRenderer(host, duet, 10000, () => 500);
-    if (
-      !host.querySelector('[data-entry]:not([hidden])') ||
-      host.querySelector('[data-count-in]:not([hidden])')
-    )
-      throw Error('Conflicting duet indicators');
-    staggered.renderAt(1000);
-    if (!host.querySelector('[data-count-in]:not([hidden])')) throw Error('Missing resumed countdown');
+    for (const ms of [500, 999, 1000, 1499, 1500, 500]) {
+      staggered.renderAt(ms);
+      const upper = host.querySelector('[data-lane=a]');
+      const lower = host.querySelector('[data-lane=b]');
+      if (
+        upper.querySelector('[data-entry]').hidden !== ms >= 1000 ||
+        !upper.querySelector('[data-count-in]').hidden ||
+        lower.querySelector('[data-count-in]').hidden !== ms >= 1500 ||
+        lower.querySelector('[data-entry]').hidden !== ms < 1500
+      )
+        throw Error('Independent handoff ' + ms);
+    }
     staggered.dispose();
     duet.voices.push({ id: 'c', label: 'C' });
     duet.tracks.push(track('c', ['c'], [[1000, 2000, 'C']]));
