@@ -36,7 +36,11 @@ try {
   }
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', (route) => {
-    const { pathname } = new URL(route.request().url());
+    const { pathname, origin } = new URL(route.request().url());
+    if (origin !== 'https://karaxml.test' || route.request().method() !== 'GET') {
+      errors.push('Unexpected request');
+      return route.abort();
+    }
     if (pathname === '/')
       return route.fulfill({
         contentType: 'text/html',
@@ -235,6 +239,158 @@ try {
   assert.deepEqual(await listeners('document'), baseline);
   assert.deepEqual(await listeners('document.fonts'), fonts);
   assert.deepEqual(await listeners('releasedAudio'), []);
+  // Synthetic host DOM, original converted text and demo clicks. No network media.
+  await page.evaluate(
+    async ({ xml, mp3 }) => {
+      const { readPair, attachLyrics } = await import('/player/dist/host.js');
+      const lyrics = new File([xml], 'Test.song.kara.xml');
+      const bytes = Uint8Array.from(atob(mp3), (c) => c.charCodeAt(0));
+      const music = new File([bytes], 'Test.song.mp3', { type: 'audio/mpeg' });
+      for (const files of [
+        [],
+        [music],
+        [lyrics],
+        [lyrics, new File([], 'Other.mp3')],
+        [lyrics, music, music],
+      ]) {
+        try {
+          await readPair(files);
+          throw Error('Accepted invalid pair');
+        } catch (error) {
+          if (!error.message.includes('companion')) throw error;
+        }
+      }
+      for (const invalid of ['<broken>', new Uint8Array([255]), new Uint8Array(1048577)]) {
+        const rejected = await readPair([music, new File([invalid], lyrics.name)]).then(
+          () => false,
+          () => true,
+        );
+        if (!rejected) throw Error('Accepted invalid XML');
+      }
+      const first = await readPair([music, lyrics]);
+      const next = await readPair([
+        new File([xml.replace('Blue', 'Gold')], 'Next.kara.xml'),
+        new File([music], 'Next.mp3', { type: music.type }),
+      ]);
+      const audio = document.createElement('audio');
+      audio.id = 'audioPlayer';
+      document.body.append(audio);
+      const once = (event) =>
+        new Promise((resolve) => audio.addEventListener(event, resolve, { once: true }));
+      for (const pair of [first, next]) {
+        const start = pair === first ? 1.6 : 1.1;
+        audio.src = URL.createObjectURL(pair.mp3);
+        await once('loadedmetadata');
+        const binding = attachLyrics(host, pair.song, audio);
+        await audio.play();
+        audio.pause();
+        audio.currentTime = start;
+        await once('seeked');
+        if (host.querySelector('[aria-current]')?.textContent !== (start === 1.6 ? 'kite' : 'Gold '))
+          throw Error('Seek');
+        audio.currentTime = 0;
+        await once('seeked');
+        if (host.querySelector('[aria-current]')) throw Error('Restart');
+        await audio.play();
+        if (pair === first) {
+          audio.currentTime = audio.duration - 0.1;
+          await once('ended');
+          if (pending.size || host.querySelector('[aria-current]')) throw Error('End');
+          await audio.play();
+        }
+        binding.dispose();
+        if (audio.paused || !urls.has(audio.src) || host.childElementCount || pending.size)
+          throw Error('Ownership');
+        audio.pause();
+        URL.revokeObjectURL(audio.src);
+        audio.removeAttribute('src');
+        audio.load();
+      }
+    },
+    { xml, mp3 },
+  );
+  assert.deepEqual(await listeners('document.getElementById("audioPlayer")'), []);
+  if (process.env.KARAMEL_ROOT) {
+    const root = process.env.KARAMEL_ROOT;
+    const revision = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const video = execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=blue:s=64x64:d=2',
+      '-c:v',
+      'libvpx',
+      '-f',
+      'webm',
+      'pipe:1',
+    ]);
+    for (const file of [
+      'js/player.js',
+      'js/logger.js',
+      'js/byteStore.js',
+      'lib/cdgraphics/cdgraphics.esm.js',
+    ]) {
+      await page.route('https://karaxml.test/' + file, (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: readFileSync(join(root, 'Karamel.Web/wwwroot', file)),
+        }),
+      );
+    }
+    await page.evaluate(
+      async ({ mp3, video }) => {
+        const player = await import('/js/player.js');
+        const store = await import('/js/byteStore.js');
+        const canvas = document.createElement('canvas');
+        canvas.id = 'cdgCanvas';
+        const movie = document.createElement('video');
+        movie.id = 'videoPlayer';
+        document.body.append(canvas, movie);
+        const audio = document.getElementById('audioPlayer');
+        const decode = (data) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+        store.setBytes('mp3', decode(mp3));
+        // Empty CDG packets for a transport smoke test.
+        store.setBytes('cdg', new Uint8Array(24 * 300 * 3));
+        const events = [];
+        const callback = {
+          async invokeMethodAsync(name) {
+            events.push(name);
+          },
+        };
+        player.initializePlayerWithCallback(callback);
+        await audio.play();
+        player.pausePlayback();
+        audio.currentTime = 1;
+        if (!audio.paused || player.getPlaybackPosition() !== 1) throw Error('CDG seek');
+        player.restartPlayback();
+        await audio.play();
+        if (audio.currentTime >= 1) throw Error('CDG restart');
+        audio.dispatchEvent(new Event('ended'));
+        player.dispose();
+        store.clearByteStore();
+        const url = URL.createObjectURL(new Blob([decode(video)], { type: 'video/webm' }));
+        player.initializeVideoPlayer(url, callback);
+        await movie.play();
+        player.pausePlayback();
+        if (!movie.paused || !movie.videoWidth || !movie.classList.contains('is-visible'))
+          throw Error('Video');
+        movie.dispatchEvent(new Event('ended'));
+        player.dispose();
+        URL.revokeObjectURL(url);
+        if (
+          events.join() !== 'OnSongEnded,OnSongEnded' ||
+          movie.classList.contains('is-visible') ||
+          urls.size ||
+          pending.size
+        )
+          throw Error('Host cleanup');
+      },
+      { mp3, video: video.toString('base64') },
+    );
+    console.log('Karamel-Web transport passed', revision);
+  }
   assert.deepEqual(errors, []);
   console.log('CLI to DOM, layout invalidation and three local MP3 lifecycles passed.');
 } finally {
