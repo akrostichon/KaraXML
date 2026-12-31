@@ -8,13 +8,24 @@ test('sample absolute seconds across gaps, rate changes and transport events', (
   const frames = new Map();
   let id = 0;
   let shown;
-  const stop = follow(media, ms => {
-    shown = [ms, isActiveAt(1000, 2000, ms), isActiveAt(1500, 3000, ms)];
-  }, {
-    requestAnimationFrame(fn) { frames.set(++id, fn); return id; },
-    cancelAnimationFrame(key) { frames.delete(key); }
-  });
-  function fire(name) { media.dispatchEvent(new Event(name)); }
+  const stop = follow(
+    media,
+    (ms) => {
+      shown = [ms, isActiveAt(1000, 2000, ms), isActiveAt(1500, 3000, ms)];
+    },
+    {
+      requestAnimationFrame(fn) {
+        frames.set(++id, fn);
+        return id;
+      },
+      cancelAnimationFrame(key) {
+        frames.delete(key);
+      },
+    },
+  );
+  function fire(name) {
+    media.dispatchEvent(new Event(name));
+  }
   function frame(ms) {
     assert.equal(frames.size, 1);
     media.currentTime = ms / 1000;

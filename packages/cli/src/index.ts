@@ -81,8 +81,8 @@ function main(): number {
       help: { type: 'boolean', short: 'h' },
       output: { type: 'string', short: 'o' },
       force: { type: 'boolean' },
-      'duration-ms': { type: 'string' }
-    }
+      'duration-ms': { type: 'string' },
+    },
   });
   if (values.help) {
     console.log(help);
@@ -119,10 +119,9 @@ function main(): number {
       path = output;
       save(output, xml, values.force ?? false);
     }
-    const unresolved = result.value.tracks.some(track =>
-      track.lines.at(-1)?.spans.at(-1)?.end === null);
-    const detail = duration !== undefined ? ` (duration ${duration} ms)`
-      : unresolved ? ' (final ends unresolved)' : '';
+    const unresolved = result.value.tracks.some((track) => track.lines.at(-1)?.spans.at(-1)?.end === null);
+    const detail =
+      duration !== undefined ? ` (duration ${duration} ms)` : unresolved ? ' (final ends unresolved)' : '';
     console.log(`${convert ? 'Wrote' : 'Valid'} ${path}${detail}`);
     return 0;
   } catch (error) {

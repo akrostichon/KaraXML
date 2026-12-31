@@ -23,7 +23,7 @@ function setup(t, text = '[00:01]Grüße & 光\n[00:02]End') {
   return { run, path: join(cwd, output) };
 }
 
-test('UTF-8 conversion and validation with spaces and optional duration', t => {
+test('UTF-8 conversion and validation with spaces and optional duration', (t) => {
   const { run, path } = setup(t);
   run(0, 'convert', input);
   const xml = readFileSync(path, 'utf8');
@@ -35,7 +35,7 @@ test('UTF-8 conversion and validation with spaces and optional duration', t => {
   assert.equal(readFileSync(path, 'utf8'), xml);
 });
 
-test('explicit destination is protected even on failed forced conversion', t => {
+test('explicit destination is protected even on failed forced conversion', (t) => {
   const { run, path } = setup(t);
   writeFileSync(path, 'keep');
   assert.match(run(3, 'convert', input, '-o', output), /--force/);
@@ -48,16 +48,16 @@ test('explicit destination is protected even on failed forced conversion', t => 
 for (const [source, error] of [
   ['[00:99]bad', /INVALID_TIMESTAMP.*line 1/],
   [Buffer.from([255]), /UTF-8/],
-  ['x'.repeat(1048577), /1 MiB/]
+  ['x'.repeat(1048577), /1 MiB/],
 ]) {
-  test(String(error), t => {
+  test(String(error), (t) => {
     const { run, path } = setup(t, source);
     assert.match(run(1, 'convert', input), error);
     assert.equal(existsSync(path), false);
   });
 }
 
-test('help, usage, malformed XML and missing paths', t => {
+test('help, usage, malformed XML and missing paths', (t) => {
   const { run, path } = setup(t);
   assert.match(run(0, '--help'), /convert[\s\S]*validate/);
   run(2, 'convert', input, '-o', 'bad.xml');

@@ -22,18 +22,27 @@ const rules: Record<string, Rule> = {
   track: { required: ['id', 'voices'], optional: ['style'], children: ['line'] },
   line: { required: [], children: ['word', 'syllable'] },
   word: { required: [], children: ['syllable'] },
-  syllable: { required: ['start'], optional: ['end'], children: [] }
+  syllable: { required: ['start'], optional: ['end'], children: [] },
 };
 
 const patterns: Record<string, RegExp> = {
-  id, style: id, label: visible, start: /^[0-9]+$/, end: /^[0-9]+$/,
-  color: /^#[0-9a-fA-F]{6}$/, font: /^(serif|sans-serif|monospace)$/,
-  align: /^(start|center|end)$/, marker: /^(underline|highlight|none)$/
+  id,
+  style: id,
+  label: visible,
+  start: /^[0-9]+$/,
+  end: /^[0-9]+$/,
+  color: /^#[0-9a-fA-F]{6}$/,
+  font: /^(serif|sans-serif|monospace)$/,
+  align: /^(start|center|end)$/,
+  marker: /^(underline|highlight|none)$/,
 };
 
-class Failure {
+class Failure extends Error {
   readonly detail: Diagnostic;
-  constructor(detail: Diagnostic) { this.detail = detail; }
+  constructor(detail: Diagnostic) {
+    super(detail.code);
+    this.detail = detail;
+  }
 }
 
 function fail(stage: Diagnostic['stage'], code: string, path: string): never {
@@ -48,18 +57,25 @@ function structure(node: XmlElement, path: string, paths: Paths) {
   const rule = rules[name]!;
   if (node.namespace !== namespace) fail('structural', 'UNKNOWN_NAMESPACE', path);
   for (const key of rule.required) {
-    if (!Object.hasOwn(attributes, key)) fail('structural', 'MISSING_' + key.toUpperCase(), path + '/@' + key);
+    if (!Object.hasOwn(attributes, key))
+      fail('structural', 'MISSING_' + key.toUpperCase(), path + '/@' + key);
   }
-  if (name === 'song' && attributes.version !== '0.1') fail('structural', 'UNSUPPORTED_VERSION', '/song/@version');
+  if (name === 'song' && attributes.version !== '0.1')
+    fail('structural', 'UNSUPPORTED_VERSION', '/song/@version');
   for (const [key, value] of Object.entries(attributes)) {
     const at = path + '/@' + key;
-    if (!rule.required.includes(key) && !rule.optional?.includes(key)) fail('structural', 'UNKNOWN_ATTRIBUTE', at);
+    if (!rule.required.includes(key) && !rule.optional?.includes(key))
+      fail('structural', 'UNKNOWN_ATTRIBUTE', at);
     if (key === 'voices') {
       const ids = tokens(value);
-      if (!ids.length || ids.some(v => !id.test(v))) fail('structural', 'INVALID_VOICES', at);
+      if (!ids.length || ids.some((v) => !id.test(v))) fail('structural', 'INVALID_VOICES', at);
     } else if (patterns[key] && !patterns[key].test(value)) {
-      const code = key === 'start' || key === 'end' ? 'INVALID_TIME'
-        : name === 'style' && key !== 'id' ? 'INVALID_STYLE' : 'INVALID_' + key.toUpperCase();
+      const code =
+        key === 'start' || key === 'end'
+          ? 'INVALID_TIME'
+          : name === 'style' && key !== 'id'
+            ? 'INVALID_STYLE'
+            : 'INVALID_' + key.toUpperCase();
       fail('structural', code, at);
     }
   }
@@ -73,8 +89,9 @@ function structure(node: XmlElement, path: string, paths: Paths) {
     structure(child, at, paths);
   }
   if (name === 'song') {
-    const order = children.map(c => c.name).join(' ');
-    if (order !== 'voices tracks' && order !== 'styles voices tracks') fail('structural', 'INVALID_ORDER', path);
+    const order = children.map((c) => c.name).join(' ');
+    if (order !== 'voices tracks' && order !== 'styles voices tracks')
+      fail('structural', 'INVALID_ORDER', path);
   }
   if (rule.children.length && !children.length) fail('structural', 'MISSING_CHILD', path);
   if (name === 'syllable') {
@@ -85,7 +102,7 @@ function structure(node: XmlElement, path: string, paths: Paths) {
 // A track shares one inference chain across word and line boundaries.
 function normalizeLines(item: XmlElement, paths: Paths, duration?: number) {
   let previous: Span | undefined;
-  const lines = item.children.map(line => {
+  const lines = item.children.map((line) => {
     const spans: Span[] = [];
     let wordIndex = 0;
     for (const group of line.children) {
@@ -96,8 +113,10 @@ function normalizeLines(item: XmlElement, paths: Paths, duration?: number) {
         const end = node.attributes.end === undefined ? null : Number(node.attributes.end);
         if (!Number.isSafeInteger(start)) fail('semantic', 'UNSAFE_TIME', at + '/@start');
         if (end !== null && !Number.isSafeInteger(end)) fail('semantic', 'UNSAFE_TIME', at + '/@end');
-        if ((end !== null && end <= start) ||
-            (duration !== undefined && (start >= duration || (end ?? duration) > duration))) {
+        if (
+          (end !== null && end <= start) ||
+          (duration !== undefined && (start >= duration || (end ?? duration) > duration))
+        ) {
           fail('semantic', 'INVALID_INTERVAL', at);
         }
         if (previous) {
@@ -146,7 +165,7 @@ function normalize(root: XmlElement, paths: Paths, duration?: number): Song {
       const path = paths.get(item)!;
       const voices = tokens(a.voices!);
       if (new Set(voices).size !== voices.length) fail('semantic', 'DUPLICATE_VOICE', path + '/@voices');
-      if (voices.some(v => !schedules.has(v))) fail('semantic', 'UNKNOWN_VOICE', path + '/@voices');
+      if (voices.some((v) => !schedules.has(v))) fail('semantic', 'UNKNOWN_VOICE', path + '/@voices');
       if (a.style && ids.get(a.style) !== 'style') fail('semantic', 'UNKNOWN_STYLE', path + '/@style');
 
       const lines = normalizeLines(item, paths, duration);

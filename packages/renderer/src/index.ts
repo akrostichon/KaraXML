@@ -6,21 +6,22 @@ export type { Song };
 export function createRenderer(host: HTMLElement, song: Song, durationMs: number, clock: () => number) {
   const timeline = createTimeline(song, durationMs);
   const viewport = document.createElement('div');
-  viewport.style.cssText = 'height:100%;overflow:auto;position:relative;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55';
+  viewport.style.cssText =
+    'height:100%;overflow:auto;position:relative;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55';
   viewport.tabIndex = 0;
   viewport.setAttribute('role', 'region');
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
   viewport.append(content);
-  const labels = new Map(song.voices.map(v => [v.id, v.label]));
+  const labels = new Map(song.voices.map((v) => [v.id, v.label]));
   const nodes = new Map<string, HTMLSpanElement>();
-  const lines = song.tracks.flatMap(track => track.lines.map(line => ({ track, line })));
+  const lines = song.tracks.flatMap((track) => track.lines.map((line) => ({ track, line })));
   lines.sort((a, b) => a.line.spans[0]!.start - b.line.spans[0]!.start);
   for (const { track, line } of lines) {
     const row = document.createElement('div');
     row.dir = 'auto';
     row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', track.voices.map(id => labels.get(id)).join(', '));
+    row.setAttribute('aria-label', track.voices.map((id) => labels.get(id)).join(', '));
     for (const span of line.spans) {
       const node = document.createElement('span');
       node.textContent = span.text;
@@ -38,7 +39,7 @@ export function createRenderer(host: HTMLElement, song: Song, durationMs: number
     if (disposed) return;
     const state = timeline.stateAt(ms);
     sample = ms;
-    const next = state.active.map(cue => nodes.get(cue.path)!);
+    const next = state.active.map((cue) => nodes.get(cue.path)!);
     for (const node of active) {
       if (next.includes(node)) continue;
       node.removeAttribute('aria-current');

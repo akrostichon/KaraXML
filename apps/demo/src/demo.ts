@@ -12,12 +12,17 @@ async function readCues(filename: string) {
   if (root.tagName !== 'song' || !root.children.length) throw new Error('Invalid click XML.');
 
   let previousEnd = 0;
-  return Array.from(root.children, node => {
+  return Array.from(root.children, (node) => {
     const start = Number(node.getAttribute('start') || NaN);
     const end = Number(node.getAttribute('end') || NaN);
-    if (node.tagName !== 'syllable' || node.children.length ||
-        !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
-        start < previousEnd || end <= start) {
+    if (
+      node.tagName !== 'syllable' ||
+      node.children.length ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start < previousEnd ||
+      end <= start
+    ) {
       throw new Error('Invalid click syllable.');
     }
     previousEnd = end;
@@ -25,8 +30,11 @@ async function readCues(filename: string) {
   });
 }
 
-export async function start(xml: string, mp3: string,
-  active: (start: number, end: number, ms: number) => boolean) {
+export async function start(
+  xml: string,
+  mp3: string,
+  active: (start: number, end: number, ms: number) => boolean,
+) {
   const audio = document.querySelector('audio')!;
   const status = document.querySelector('#status')!;
   const controls = document.querySelector('fieldset')!;
@@ -53,7 +61,7 @@ export async function start(xml: string, mp3: string,
     const [original, response] = await Promise.all([readCues(xml), fetch(mp3)]);
     if (!response.ok) throw new Error('Missing click MP3.');
     const clip = await response.blob();
-    window.addEventListener('pagehide', event => {
+    window.addEventListener('pagehide', (event) => {
       if (!event.persisted) dispose();
     });
 
@@ -70,16 +78,19 @@ export async function start(xml: string, mp3: string,
     });
     if (audio.error) return;
     const trace = new URLSearchParams(location.search).has('trace')
-      ? (await import('./trace.js')).diagnostic(audio) : undefined;
+      ? (await import('./trace.js')).diagnostic(audio)
+      : undefined;
     const cues = trace?.cues ?? original;
     stop = follow(audio, (ms, frameMs) => {
-      const current = cues.find(c => active(c.start, c.end, ms));
+      const current = cues.find((c) => active(c.start, c.end, ms));
       const text = current?.text ?? '—';
       if (cue.value !== text) cue.value = text;
       time.textContent = ms + ' ms';
       if (frameMs !== undefined) trace?.record(frameMs, ms, current?.start ?? null);
     });
-    speed.onchange = () => { audio.playbackRate = Number(speed.value); };
+    speed.onchange = () => {
+      audio.playbackRate = Number(speed.value);
+    };
     document.querySelector('button')!.onclick = async () => {
       audio.currentTime = 0;
       try {
@@ -88,7 +99,9 @@ export async function start(xml: string, mp3: string,
         status.textContent = 'Playback interrupted. Press Play to retry.';
       }
     };
-    status.textContent = trace ? 'Ready · Visual trace only. Ignore the clicks.' : 'Ready · Eight clicks from 1 to 8 seconds';
+    status.textContent = trace
+      ? 'Ready · Visual trace only. Ignore the clicks.'
+      : 'Ready · Eight clicks from 1 to 8 seconds';
     controls.disabled = false;
     audio.controls = true;
   } catch (error) {

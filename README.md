@@ -25,16 +25,16 @@ Read [AGENTS.md](AGENTS.md) and the [implementation playbook](docs/playbooks/imp
 
 GitHub issues own task status and dependencies. Phase numbers group outcomes. Independent tasks may overlap.
 
-| Phase | Exit criterion | Work |
-| --- | --- | --- |
-| M0 | A clean checkout builds and contributors have a review checklist | [#1](https://github.com/akrostichon/KaraXML/issues/1) [#2](https://github.com/akrostichon/KaraXML/issues/2) |
-| M1 | A singer can follow a local MP3 through pause, seek and rate changes | [#3](https://github.com/akrostichon/KaraXML/issues/3) [#4](https://github.com/akrostichon/KaraXML/issues/4) |
-| M2 | Independent implementations can reproduce the fixture timelines | [#5](https://github.com/akrostichon/KaraXML/issues/5) [#6](https://github.com/akrostichon/KaraXML/issues/6) [#7](https://github.com/akrostichon/KaraXML/issues/7) [#8](https://github.com/akrostichon/KaraXML/issues/8) |
-| M3 | LRC converts to validated XML without inventing timestamps | [#9](https://github.com/akrostichon/KaraXML/issues/9) [#10](https://github.com/akrostichon/KaraXML/issues/10) |
-| M4 | Karamel plays a converted solo song with scrolling and a marker | [#11](https://github.com/akrostichon/KaraXML/issues/11) [#12](https://github.com/akrostichon/KaraXML/issues/12) [#13](https://github.com/akrostichon/KaraXML/issues/13) |
-| M5 | Both singers get accurate cues, including rests and unison | [#14](https://github.com/akrostichon/KaraXML/issues/14) [#15](https://github.com/akrostichon/KaraXML/issues/15) |
-| M6 | Offline ZIP works and 1.0 readiness is documented | [#16](https://github.com/akrostichon/KaraXML/issues/16) [#17](https://github.com/akrostichon/KaraXML/issues/17) |
-| M7 | Editor discovery after player feedback | [#18](https://github.com/akrostichon/KaraXML/issues/18) |
+| Phase | Exit criterion                                                       | Work                                                                                                                                                                                                                    |
+| ----- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0    | A clean checkout builds and contributors have a review checklist     | [#1](https://github.com/akrostichon/KaraXML/issues/1) [#2](https://github.com/akrostichon/KaraXML/issues/2)                                                                                                             |
+| M1    | A singer can follow a local MP3 through pause, seek and rate changes | [#3](https://github.com/akrostichon/KaraXML/issues/3) [#4](https://github.com/akrostichon/KaraXML/issues/4)                                                                                                             |
+| M2    | Independent implementations can reproduce the fixture timelines      | [#5](https://github.com/akrostichon/KaraXML/issues/5) [#6](https://github.com/akrostichon/KaraXML/issues/6) [#7](https://github.com/akrostichon/KaraXML/issues/7) [#8](https://github.com/akrostichon/KaraXML/issues/8) |
+| M3    | LRC converts to validated XML without inventing timestamps           | [#9](https://github.com/akrostichon/KaraXML/issues/9) [#10](https://github.com/akrostichon/KaraXML/issues/10)                                                                                                           |
+| M4    | Karamel plays a converted solo song with scrolling and a marker      | [#11](https://github.com/akrostichon/KaraXML/issues/11) [#12](https://github.com/akrostichon/KaraXML/issues/12) [#13](https://github.com/akrostichon/KaraXML/issues/13)                                                 |
+| M5    | Both singers get accurate cues, including rests and unison           | [#14](https://github.com/akrostichon/KaraXML/issues/14) [#15](https://github.com/akrostichon/KaraXML/issues/15)                                                                                                         |
+| M6    | Offline ZIP works and 1.0 readiness is documented                    | [#16](https://github.com/akrostichon/KaraXML/issues/16) [#17](https://github.com/akrostichon/KaraXML/issues/17)                                                                                                         |
+| M7    | Editor discovery after player feedback                               | [#18](https://github.com/akrostichon/KaraXML/issues/18)                                                                                                                                                                 |
 
 ## Design references
 

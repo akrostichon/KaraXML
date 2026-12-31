@@ -47,3 +47,19 @@ For a new component, follow the [workspace conventions](docs/architecture.md#wor
 Add a private package.json under packages/* or apps/* and run
 `npm install --package-lock-only` at the root. Commit the updated lockfile.
 Confirm the new workspace appears in the output of `npm run check`.
+
+## Source checks
+
+On Node 24 run `npm ci`, then `npm run check` in Bash or PowerShell. Typechecking builds
+workspace prerequisites for typed ESLint. Run `npm run typecheck` before standalone
+`npm run lint` on a fresh checkout. CI also runs `npm run format:check`.
+Use `npm run lint:fix` and `npm run format` locally and review the diff. Prettier leaves
+embedded examples, compatibility fixtures, XML, schemas, generated output and the lockfile alone.
+For browser tests with a non-default Chrome path use
+`$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'` in PowerShell,
+then `npm run test:browser`, or use the Bash example above.
+
+ESLint, its JS rules and Node globals check scripts. typescript-eslint loads TypeScript
+projects for promise and unsafe operation checks, adding memory and startup cost.
+Keep its supported compiler and ESLint versions aligned. Review formatting changes
+when updating Prettier. These tools are development dependencies only.

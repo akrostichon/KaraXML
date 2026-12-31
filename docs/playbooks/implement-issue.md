@@ -8,19 +8,19 @@
 
 ## Task map
 
-| Issues | Read first | Verification focus |
-| --- | --- | --- |
-| #1–2 | [Maintenance](../maintenance.md), [release](../release.md), [security](../../SECURITY.md) | Clean install, failing assertion, permissions, contributor path |
-| #3–4 | [Architecture](../architecture.md), [timing](../timing.md) | MP3 clock, stalls, seeks and timing trace |
-| #5–7 | [Architecture](../architecture.md), [timing](../timing.md), [security](../../SECURITY.md) | Valid and invalid fixtures, XML safety and diagnostic parity |
-| #8 | [Timing](../timing.md), [rendering](../rendering.md) | Pure lookup and per-voice gaps independent of seek history |
-| #9–10 | [Timing](../timing.md), [architecture](../architecture.md) | Golden conversion, validation and CLI errors |
-| #11–12 | [Rendering](../rendering.md), [architecture](../architecture.md) | Fixed frames, accessibility, resize and disposal |
-| #13 | [Architecture](../architecture.md), [timing](../timing.md) | Real host lifecycle and existing playback modes |
-| #14–15 | [Rendering](../rendering.md), [timing](../timing.md) | Rest boundaries, shared and independent cues |
-| #16 | [Security](../../SECURITY.md), [architecture](../architecture.md) | Malformed archives, offline parity and bundle isolation |
-| #17 | [Maintenance](../maintenance.md), [release](../release.md) | Compatibility, pilot evidence and packaging |
-| #18 | [Scope](../vision.md), [timing](../timing.md) | Editor discovery, undo and lossless shifts |
+| Issues | Read first                                                                                | Verification focus                                              |
+| ------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| #1–2   | [Maintenance](../maintenance.md), [release](../release.md), [security](../../SECURITY.md) | Clean install, failing assertion, permissions, contributor path |
+| #3–4   | [Architecture](../architecture.md), [timing](../timing.md)                                | MP3 clock, stalls, seeks and timing trace                       |
+| #5–7   | [Architecture](../architecture.md), [timing](../timing.md), [security](../../SECURITY.md) | Valid and invalid fixtures, XML safety and diagnostic parity    |
+| #8     | [Timing](../timing.md), [rendering](../rendering.md)                                      | Pure lookup and per-voice gaps independent of seek history      |
+| #9–10  | [Timing](../timing.md), [architecture](../architecture.md)                                | Golden conversion, validation and CLI errors                    |
+| #11–12 | [Rendering](../rendering.md), [architecture](../architecture.md)                          | Fixed frames, accessibility, resize and disposal                |
+| #13    | [Architecture](../architecture.md), [timing](../timing.md)                                | Real host lifecycle and existing playback modes                 |
+| #14–15 | [Rendering](../rendering.md), [timing](../timing.md)                                      | Rest boundaries, shared and independent cues                    |
+| #16    | [Security](../../SECURITY.md), [architecture](../architecture.md)                         | Malformed archives, offline parity and bundle isolation         |
+| #17    | [Maintenance](../maintenance.md), [release](../release.md)                                | Compatibility, pilot evidence and packaging                     |
+| #18    | [Scope](../vision.md), [timing](../timing.md)                                             | Editor discovery, undo and lossless shifts                      |
 
 ## Example handoff for #8
 

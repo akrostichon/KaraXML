@@ -7,7 +7,7 @@ export function summarize(frames: Frame[], hz: number) {
   let droppedFrames = 0;
   const samples = frames.map((frame, i) => {
     const gapMs = frame.frameMs - (frames[i - 1]?.frameMs ?? frame.frameMs);
-    droppedFrames += Math.max(0, Math.round(gapMs * hz / 1000) - 1);
+    droppedFrames += Math.max(0, Math.round((gapMs * hz) / 1000) - 1);
     if (frame.onset !== null && !first.has(frame.onset)) first.set(frame.onset, frame);
     return { ...frame, gapMs };
   });
@@ -15,9 +15,11 @@ export function summarize(frames: Frame[], hz: number) {
   errors.sort((a, b) => a - b);
   const rank = (p: number) => errors[Math.ceil(p * errors.length) - 1] ?? null;
   return {
-    p95Ms: rank(0.95), p99Ms: rank(0.99), droppedFrames,
-    missing: onsets.filter(start => !first.has(start)),
-    samples
+    p95Ms: rank(0.95),
+    p99Ms: rank(0.99),
+    droppedFrames,
+    missing: onsets.filter((start) => !first.has(start)),
+    samples,
   };
 }
 
@@ -45,13 +47,21 @@ export function diagnostic(audio: HTMLAudioElement) {
     }
     const result = summarize(frames, hz);
     const valid = foreground && !changedRate && hz === 60 && !result.missing.length;
-    report.textContent = JSON.stringify({
-      hardware: hardware.value.trim() || 'unspecified', browser: navigator.userAgent,
-      hz, rate, changedRate, foreground,
-      meetsTargets: valid && result.p95Ms !== null && result.p95Ms <= 30 &&
-        result.p99Ms !== null && result.p99Ms <= 50,
-      ...result
-    }, null, 2);
+    report.textContent = JSON.stringify(
+      {
+        hardware: hardware.value.trim() || 'unspecified',
+        browser: navigator.userAgent,
+        hz,
+        rate,
+        changedRate,
+        foreground,
+        meetsTargets:
+          valid && result.p95Ms !== null && result.p95Ms <= 30 && result.p99Ms !== null && result.p99Ms <= 50,
+        ...result,
+      },
+      null,
+      2,
+    );
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !audio.paused) foreground = false;
@@ -63,6 +73,6 @@ export function diagnostic(audio: HTMLAudioElement) {
       if (audio.playbackRate !== rate) changedRate = true;
       if (document.hidden) foreground = false;
       frames.push({ frameMs, mediaMs, onset });
-    }
+    },
   };
 }

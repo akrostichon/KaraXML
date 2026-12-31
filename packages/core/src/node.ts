@@ -7,8 +7,8 @@ function read(source: string): XmlElement | null {
   const parser = new SaxesParser({ xmlns: true });
   const stack: XmlElement[] = [];
   let root: XmlElement | null = null;
-  parser.on('opentag', tag => {
-    const attributes: Record<string, string> = Object.create(null);
+  parser.on('opentag', (tag) => {
+    const attributes = Object.create(null) as Record<string, string>;
     for (const attr of Object.values(tag.attributes)) {
       if (attr.uri !== xmlns) attributes[attr.name] = attr.value;
     }

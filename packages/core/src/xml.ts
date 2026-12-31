@@ -42,10 +42,14 @@ function preflight(xml: string): string | undefined {
     else if (xml[cursor - 2] !== '/') depth++;
     if (depth > 32) return 'XML_LIMIT';
   }
+  return undefined;
 }
 
 export function decodeXml(source: string, read: (xml: string) => XmlElement | null): Result<XmlElement> {
-  const fail = (code: string): Result<XmlElement> => ({ ok: false, error: { stage: 'xml', code, path: '/' } });
+  const fail = (code: string): Result<XmlElement> => ({
+    ok: false,
+    error: { stage: 'xml', code, path: '/' },
+  });
   if (source.length > limit || new TextEncoder().encode(source).length > limit) return fail('XML_LIMIT');
   const xml = source.replace(/^\uFEFF/, '');
   const error = preflight(xml);

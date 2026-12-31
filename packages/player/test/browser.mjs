@@ -1,3 +1,4 @@
+/* global host, song, view, api, reads:writable, pending, urls */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -28,14 +29,19 @@ try {
   async function listeners(expression) {
     const { result } = await session.send('Runtime.evaluate', { expression });
     const { listeners } = await session.send('DOMDebugger.getEventListeners', {
-      objectId: result.objectId, depth: 0,
+      objectId: result.objectId,
+      depth: 0,
     });
-    return listeners.map(listener => listener.type).sort();
+    return listeners.map((listener) => listener.type).sort();
   }
-  page.on('pageerror', e => errors.push(e.message));
-  await page.route('**/*', route => {
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', (route) => {
     const { pathname } = new URL(route.request().url());
-    if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><main style="width:320px;height:180px"></main>' });
+    if (pathname === '/')
+      return route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><main style="width:320px;height:180px"></main>',
+      });
     if (/^\/(core|renderer|player)\/dist\/[a-z]+\.js$/.test(pathname))
       return route.fulfill({ contentType: 'text/javascript', body: readFileSync('..' + pathname) });
     errors.push(pathname);
@@ -44,7 +50,7 @@ try {
   await page.goto('https://karaxml.test/');
   const baseline = await listeners('document');
   const fonts = await listeners('document.fonts');
-  await page.evaluate(async xml => {
+  await page.evaluate(async (xml) => {
     const { parse } = await import('/core/dist/browser.js');
     window.song = parse(xml).value;
     window.host = document.querySelector('main');
@@ -52,18 +58,32 @@ try {
     const { createRenderer } = await import('/renderer/dist/index.js');
     window.view = createRenderer(host, song, 10000, () => 1500);
   }, xml);
-  const frames = await page.evaluate(() => [999,1000,1001,1499,1500,2000,4000,1000].map(ms => {
-    view.renderAt(ms);
-    return host.querySelector('[aria-current]')?.textContent ?? null;
-  }));
-  assert.deepEqual(frames, [null,'Blue ','Blue ','Blue ','kite',null,'<b>🌙</b>'+'長'.repeat(200),'Blue ']);
+  const frames = await page.evaluate(() =>
+    [999, 1000, 1001, 1499, 1500, 2000, 4000, 1000].map((ms) => {
+      view.renderAt(ms);
+      return host.querySelector('[aria-current]')?.textContent ?? null;
+    }),
+  );
+  assert.deepEqual(frames, [
+    null,
+    'Blue ',
+    'Blue ',
+    'Blue ',
+    'kite',
+    null,
+    '<b>🌙</b>' + '長'.repeat(200),
+    'Blue ',
+  ]);
   assert.equal(await page.locator('b').count(), 0);
   assert.equal(await page.evaluate(() => host.firstChild.scrollWidth <= host.clientWidth), true);
   await page.evaluate(() => {
     window.reads = 0;
     const get = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetTop').get;
     Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
-      get() { reads++; return get.call(this); },
+      get() {
+        reads++;
+        return get.call(this);
+      },
     });
     view.renderAt();
   });
@@ -87,26 +107,36 @@ try {
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
-    URL.createObjectURL = blob => {
+    URL.createObjectURL = (blob) => {
       const url = create(blob);
       urls.add(url);
       return url;
     };
-    URL.revokeObjectURL = url => { urls.delete(url); revoke(url); };
+    URL.revokeObjectURL = (url) => {
+      urls.delete(url);
+      revoke(url);
+    };
     window.pending = new Set();
     const request = requestAnimationFrame;
     const cancel = cancelAnimationFrame;
-    window.requestAnimationFrame = fn => {
-      const id = request(time => { pending.delete(id); fn(time); });
+    window.requestAnimationFrame = (fn) => {
+      const id = request((time) => {
+        pending.delete(id);
+        fn(time);
+      });
       pending.add(id);
       return id;
     };
-    window.cancelAnimationFrame = id => { pending.delete(id); cancel(id); };
+    window.cancelAnimationFrame = (id) => {
+      pending.delete(id);
+      cancel(id);
+    };
   });
   const mp3 = readFileSync('../../apps/demo/clicks.mp3', 'base64');
-  const results = await page.evaluate(async data => {
-    const blob = new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'audio/mpeg' });
-    const once = (target, name) => new Promise(resolve => target.addEventListener(name, resolve, { once: true }));
+  const results = await page.evaluate(async (data) => {
+    const blob = new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' });
+    const once = (target, name) =>
+      new Promise((resolve) => target.addEventListener(name, resolve, { once: true }));
     const current = () => host.querySelector('[aria-current]')?.textContent;
     const results = [];
     for (const rate of [0.75, 1, 1.25]) {
@@ -139,7 +169,7 @@ try {
     }
     return results;
   }, mp3);
-  assert.deepEqual(results, Array(3).fill(['kite','kite','Blue ',1,0,0,0,0,false]).flat());
+  assert.deepEqual(results, Array(3).fill(['kite', 'kite', 'Blue ', 1, 0, 0, 0, 0, false]).flat());
   assert.deepEqual(await listeners('document'), baseline);
   assert.deepEqual(await listeners('document.fonts'), fonts);
   assert.deepEqual(await listeners('releasedAudio'), []);

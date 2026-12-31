@@ -1,5 +1,11 @@
-type Code = 'INVALID_TIMESTAMP' | 'DUPLICATE_TIMESTAMP' | 'OUT_OF_ORDER'
-  | 'INVALID_OFFSET' | 'INVALID_TEXT' | 'NO_LYRICS' | 'LIMIT';
+type Code =
+  | 'INVALID_TIMESTAMP'
+  | 'DUPLICATE_TIMESTAMP'
+  | 'OUT_OF_ORDER'
+  | 'INVALID_OFFSET'
+  | 'INVALID_TEXT'
+  | 'NO_LYRICS'
+  | 'LIMIT';
 
 export class LrcError extends Error {
   readonly code: Code;
@@ -18,8 +24,7 @@ const encoder = new TextEncoder();
 function timestamp(raw: string, line: number): number {
   const match = /^(\d+):([0-5]\d)(?:\.(\d{1,3}))?$/.exec(raw);
   if (!match) throw new LrcError('INVALID_TIMESTAMP', line);
-  const ms = Number(match[1]) * 60000 + Number(match[2]) * 1000
-    + Number((match[3] ?? '').padEnd(3, '0'));
+  const ms = Number(match[1]) * 60000 + Number(match[2]) * 1000 + Number((match[3] ?? '').padEnd(3, '0'));
   if (!Number.isSafeInteger(ms)) throw new LrcError('INVALID_TIMESTAMP', line);
   return ms;
 }
@@ -135,7 +140,7 @@ export function convertLrc(source: string): string {
   <voices><voice id="lead" label="Lead"/></voices>
   <tracks>
     <track id="solo" voices="lead">
-${lines.map(line => '      <line>' + line + '</line>').join('\n')}
+${lines.map((line) => '      <line>' + line + '</line>').join('\n')}
     </track>
   </tracks>
 </song>

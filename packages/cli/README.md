@@ -32,9 +32,9 @@ you pass `--force`. Inputs must be regular UTF-8 files up to 1 MiB.
 Diagnostics on stderr include the file and, where available, the LRC
 line or XML element path.
 
-| Exit | Meaning |
-| --- | --- |
-| 0 | Success or help |
-| 1 | Invalid data, encoding or input size |
-| 2 | Invalid command or options |
-| 3 | File error, including an existing destination |
+| Exit | Meaning                                       |
+| ---- | --------------------------------------------- |
+| 0    | Success or help                               |
+| 1    | Invalid data, encoding or input size          |
+| 2    | Invalid command or options                    |
+| 3    | File error, including an existing destination |

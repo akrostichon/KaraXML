@@ -2,16 +2,16 @@
 
 This is a target dependency map. Create a workspace only when an issue needs it. Private workspace names and interface sketches remain provisional until the pilot.
 
-| Area | Owns | Dependency boundary |
-| --- | --- | --- |
-| spec/ and fixtures/ | Versioned XML semantics, XSD and portable examples with expected results | No TypeScript or browser requirement |
-| packages/core | XML adapter boundary, model, diagnostics, semantic validation, normalized timeline and lookup | Pure calculation modules accept data and integer media times |
-| packages/renderer | Layout, accessible text, animation and lifecycle | Core and injected time source |
-| packages/player | Local MP3 loading, controls and standalone convenience API | Renderer and native browser audio |
-| packages/converter | LRC decoding and deterministic XML serialization | Core model, no filesystem |
-| packages/cli | Paths, UTF-8 I/O, overwrite protection, exit codes | Converter and core |
-| packages/archive | Optional ZIP input and resource resolution | Separate entry point outside default playback bundle |
-| apps/ | Demo and eventually editor | Consume public interfaces |
+| Area                | Owns                                                                                          | Dependency boundary                                          |
+| ------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| spec/ and fixtures/ | Versioned XML semantics, XSD and portable examples with expected results                      | No TypeScript or browser requirement                         |
+| packages/core       | XML adapter boundary, model, diagnostics, semantic validation, normalized timeline and lookup | Pure calculation modules accept data and integer media times |
+| packages/renderer   | Layout, accessible text, animation and lifecycle                                              | Core and injected time source                                |
+| packages/player     | Local MP3 loading, controls and standalone convenience API                                    | Renderer and native browser audio                            |
+| packages/converter  | LRC decoding and deterministic XML serialization                                              | Core model, no filesystem                                    |
+| packages/cli        | Paths, UTF-8 I/O, overwrite protection, exit codes                                            | Converter and core                                           |
+| packages/archive    | Optional ZIP input and resource resolution                                                    | Separate entry point outside default playback bundle         |
+| apps/               | Demo and eventually editor                                                                    | Consume public interfaces                                    |
 
 ## From file to frame
 

@@ -1,11 +1,13 @@
 import type { Song, Span } from './model.ts';
 
-export type Cue = Readonly<Span & {
-  end: number;
-  trackId: string;
-  voiceIds: readonly string[];
-  lineIndex: number;
-}>;
+export type Cue = Readonly<
+  Span & {
+    end: number;
+    trackId: string;
+    voiceIds: readonly string[];
+    lineIndex: number;
+  }
+>;
 
 export interface Gap {
   voiceId: string;
@@ -34,10 +36,11 @@ export function createTimeline(song: Song, durationMs: number) {
   for (const track of song.tracks) {
     const voiceIds = Object.freeze([...track.voices]);
     const spans = track.lines.flatMap((line, lineIndex) =>
-      line.spans.map(span => ({ ...span, lineIndex })));
+      line.spans.map((span) => ({ ...span, lineIndex })),
+    );
     for (const [i, span] of spans.entries()) {
       // Recompute inferred bounds if metadata changed since validation.
-      const end = span.explicitEnd ? span.end : spans[i + 1]?.start ?? durationMs;
+      const end = span.explicitEnd ? span.end : (spans[i + 1]?.start ?? durationMs);
       if (end === null || end <= span.start || end > durationMs) {
         throw new RangeError('Invalid interval at ' + span.path);
       }

@@ -28,18 +28,37 @@ test('every edge, shared occupancy, simultaneous tracks and independent rests', 
   assert.equal(input.tracks[0].lines[1].spans[0].end, null);
   const rest = stateAt(1600);
   assert.deepEqual(rest.gaps, [{ voiceId: 'lead', start: 1600, end: 6000 }]);
-  assert.deepEqual(rest.upcoming.map(c => c.text), ['Here we go!']);
-  assert.equal(stateAt(1250).active.find(c => c.trackId === 'solo').text, 'lo');
+  assert.deepEqual(
+    rest.upcoming.map((c) => c.text),
+    ['Here we go!'],
+  );
+  assert.equal(stateAt(1250).active.find((c) => c.trackId === 'solo').text, 'lo');
   assert.deepEqual(stateAt(1600), rest);
   assert.deepEqual(stateAt(6000).gaps, [{ voiceId: 'b', start: 6000, end: 8000 }]);
   assert.equal(stateAt(0).upcoming.length, 1);
   assert.equal(stateAt(0).gaps.length, 2);
   for (const edge of [0, 500, 1000, 1250, 1600, 6000, 8000]) {
     for (const ms of [edge - 1, edge, edge + 1]) {
-      const expected = ms < 500 ? [] : ms < 1000 ? ['AB'] :
-        ms < 1250 ? ['B', 'Hel'] : ms < 1600 ? ['B', 'lo'] :
-        ms < 6000 ? ['B'] : ms < 8000 ? ['Here we go!'] : [];
-      assert.deepEqual(stateAt(ms).active.map(c => c.text).sort(), expected);
+      const expected =
+        ms < 500
+          ? []
+          : ms < 1000
+            ? ['AB']
+            : ms < 1250
+              ? ['B', 'Hel']
+              : ms < 1600
+                ? ['B', 'lo']
+                : ms < 6000
+                  ? ['B']
+                  : ms < 8000
+                    ? ['Here we go!']
+                    : [];
+      assert.deepEqual(
+        stateAt(ms)
+          .active.map((c) => c.text)
+          .sort(),
+        expected,
+      );
       if (ms < 0 || ms >= 8000) assert.deepEqual(stateAt(ms).gaps, []);
     }
   }
@@ -59,7 +78,10 @@ test('absolute hour and seeded seeks with device calibration', () => {
     seed = (1664525 * seed + 1013904223) >>> 0;
     for (const t of [ms, seed % 10000]) {
       const expected = stateAt(t);
-      assert.equal(expected.active.some(c => c.start === 6000), t >= 6000 && t < 3600000);
+      assert.equal(
+        expected.active.some((c) => c.start === 6000),
+        t >= 6000 && t < 3600000,
+      );
       assert.deepEqual(stateAt(t + 100, 100), expected);
       if (t >= 100) assert.deepEqual(stateAt(t - 100, -100), expected);
     }
