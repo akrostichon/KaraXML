@@ -69,7 +69,7 @@ rests explicitly. Timestamps alone cannot reveal an unmarked rest.
 ## Duets
 
 Two referenced voices get labeled upper and lower lanes in declaration
-order, with cyan and pink fills. Count-ins follow each voice independently.
+order, with cyan and pink fills. Each voice has its own timing. While either entry marker is visible both rails stay hidden. A remaining countdown resumes at current media time.
 A shared cue is stored once and displayed in both lanes in their own colors.
 Both solo lanes remain available for the next entries. The 0.1 overlap
 rule still applies. More than two referenced voices raise a RangeError.

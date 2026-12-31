@@ -245,6 +245,16 @@ try {
         throw Error('Overlapping voices');
     }
     pair.dispose();
+    duet.tracks[0].lines[0].spans[0].start = 1000;
+    const staggered = createRenderer(host, duet, 10000, () => 500);
+    if (
+      !host.querySelector('[data-entry]:not([hidden])') ||
+      host.querySelector('[data-count-in]:not([hidden])')
+    )
+      throw Error('Conflicting duet indicators');
+    staggered.renderAt(1000);
+    if (!host.querySelector('[data-count-in]:not([hidden])')) throw Error('Missing resumed countdown');
+    staggered.dispose();
     duet.voices.push({ id: 'c', label: 'C' });
     duet.tracks.push(track('c', ['c'], [[1000, 2000, 'C']]));
     try {
