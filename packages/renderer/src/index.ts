@@ -35,7 +35,93 @@ export function createRenderer(
   clock: () => number,
   options: RendererOptions = {},
 ) {
+  const used = song.voices.filter((v) => song.tracks.some((t) => t.voices.includes(v.id)));
+  if (used.length > 2) throw new RangeError('Renderer supports at most two visible voices');
   const timeline = createTimeline(song, durationMs);
+  const initial = clock();
+  const frames = (ms: number) => ({
+    ...timeline.stateAt(ms),
+    bars: timeline.countInsAt(ms, options.countIn),
+  });
+  const first = frames(initial);
+  if (used.length < 2) {
+    const lane = createLane(host, song, options, initial, first);
+    return {
+      renderAt(ms = clock()) {
+        lane.update(ms, frames(ms));
+      },
+      dispose: lane.dispose,
+    };
+  }
+
+  const stage = document.createElement('div');
+  stage.style.cssText = 'height:100%;position:relative';
+  host.append(stage);
+  const groups = used.map((v) => [v]);
+  if (song.tracks.some((t) => t.voices.length === 2)) groups.push(used);
+  const lanes = groups.map((group, index) => {
+    const shared = group.length === 2;
+    const panel = document.createElement('div');
+    panel.dataset.lane = group.map((v) => v.id).join(' ');
+    panel.style.cssText =
+      'position:absolute;inset-inline:0;display:grid;grid-template-rows:auto minmax(0,1fr)';
+    if (index === 1) panel.style.bottom = '0';
+    else panel.style.top = shared ? '35%' : '0';
+    const title = document.createElement('div');
+    title.textContent = group.map((v) => v.label).join(' + ');
+    title.style.cssText = 'font:bold 1em sans-serif;text-align:center;overflow-wrap:anywhere';
+    title.style.color = ['#36d6ff', '#ff86d8', '#ffdb66'][index]!;
+    const body = document.createElement('div');
+    panel.append(title, body);
+    stage.append(panel);
+    const tracks = song.tracks.filter(
+      (t) => t.voices.length === group.length && t.voices.includes(group[0]!.id),
+    );
+    const lane = createLane(
+      body,
+      { ...song, tracks },
+      options,
+      initial,
+      first,
+      title.style.color,
+      shared ? null : group[0]!.id,
+    );
+    return { panel, shared, lane };
+  });
+  function show(ms: number, frame: Frame) {
+    // Reserve the middle row for unison as soon as either voice expects it.
+    const together = [...frame.active, ...frame.upcoming].some((c) => c.voiceIds.length === 2);
+    for (const { panel, shared, lane } of lanes) {
+      panel.style.visibility = shared && !together ? 'hidden' : 'visible';
+      panel.style.height = shared ? '30%' : together ? '35%' : '50%';
+      lane.update(ms, frame);
+    }
+  }
+  show(initial, first);
+  return {
+    renderAt(ms = clock()) {
+      show(ms, frames(ms));
+    },
+    dispose() {
+      for (const { lane } of lanes) lane.dispose();
+      stage.remove();
+    },
+  };
+}
+
+type Frame = ReturnType<ReturnType<typeof createTimeline>['stateAt']> & {
+  bars: { voiceId: string; remaining: number }[];
+};
+
+function createLane(
+  host: HTMLElement,
+  song: Song,
+  options: RendererOptions,
+  initial: number,
+  first: Frame,
+  accent = '#36d6ff',
+  voice?: string | null,
+) {
   const viewport = document.createElement('div');
   viewport.style.cssText =
     'height:100%;overflow:auto;position:relative;overflow-wrap:anywhere;white-space:pre-wrap;line-height:2;container-type:size;scroll-behavior:auto;overflow-anchor:none';
@@ -43,11 +129,14 @@ export function createRenderer(
   viewport.setAttribute('role', 'region');
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
-  content.style.cssText = 'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding-block:.5em';
+  content.style.cssText = 'position:relative;font-size:clamp(16px,min(5cqw,14cqh),120px);padding-block:.5em';
+  if (voice === undefined) content.style.fontSize = 'clamp(16px,min(5cqw,8cqh),120px)';
+  content.style.setProperty('--accent', accent);
   const strip = document.createElement('div');
   strip.style.cssText = 'position:sticky;top:0;height:0;z-index:1;pointer-events:none';
   const bar = document.createElement('div');
   bar.style.cssText = 'height:5px;background:currentColor;transform-origin:left';
+  bar.style.backgroundColor = accent;
   bar.dataset.countIn = '';
   bar.setAttribute('aria-hidden', 'true');
   strip.append(bar);
@@ -84,7 +173,8 @@ export function createRenderer(
   }
 
   let disposed = false;
-  let sample = clock();
+  let sample = initial;
+  let frame = first;
   let active: HTMLSpanElement[] = [];
   ordered.sort((a, b) => a.start - b.start);
   let cursor = 0;
@@ -101,17 +191,21 @@ export function createRenderer(
     }
     if (!node.style.backgroundImage) {
       node.style.backgroundImage =
-        'linear-gradient(var(--direction), #36d6ff var(--progress), currentColor var(--progress))';
+        'linear-gradient(var(--direction), var(--accent) var(--progress), currentColor var(--progress))';
       node.style.backgroundClip = 'text';
       node.style.webkitTextFillColor = 'transparent';
     }
     node.style.setProperty('--progress', fraction * 100 + '%');
   }
 
-  function renderAt(ms = clock()) {
+  function update(ms: number, current: Frame) {
     if (disposed) return;
-    const state = timeline.stateAt(ms);
-    const countdown = timeline.countInsAt(ms, options.countIn)[0];
+    frame = current;
+    const state = {
+      active: frame.active.filter((c) => nodes.has(c.path)),
+      upcoming: frame.upcoming.filter((c) => nodes.has(c.path)),
+    };
+    const countdown = frame.bars.find((b) => voice === undefined || b.voiceId === voice);
     bar.hidden = !countdown;
     if (countdown) bar.style.transform = 'scaleX(' + (motion.matches ? 1 : countdown.remaining) + ')';
     sample = ms;
@@ -170,10 +264,10 @@ export function createRenderer(
       );
     }
     lastTop = undefined;
-    renderAt(sample);
+    update(sample, frame);
   }
 
-  const refresh = () => renderAt(sample);
+  const refresh = () => update(sample, frame);
   function refreshContrast() {
     for (let i = 0; i < cursor; i++) paint(ordered[i]!.node, 1);
     refresh();
@@ -187,7 +281,7 @@ export function createRenderer(
   document.fonts.addEventListener('loadingdone', measure);
   measure();
   return {
-    renderAt,
+    update,
     dispose() {
       disposed = true;
       observer.disconnect();
