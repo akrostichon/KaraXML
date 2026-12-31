@@ -112,6 +112,7 @@ function createLane(
   content.style.cssText =
     'position:relative;font-size:clamp(16px,min(5cqw,14cqh),120px);padding:.5em min(2em,12cqw)';
   if (voice === undefined) content.style.fontSize = 'clamp(16px,min(5cqw,8cqh),120px)';
+  else viewport.style.lineHeight = '1.5';
   content.style.setProperty('--accent', accent);
   const strip = document.createElement('div');
   strip.style.cssText = 'position:sticky;top:0;height:0;z-index:1;pointer-events:none';
