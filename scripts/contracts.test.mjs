@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { ESLint } from 'eslint';
 import { contract } from './contracts.mjs';
 
-const eslint = new ESLint();
+// Synthetic snippets must not be replaced by cached on-disk project sources in CI.
+const eslint = new ESLint({
+  overrideConfig: { languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } } },
+});
 for (const [filePath, code, rule] of [
   ['core/src/model.ts', 'void document.title', 'no-restricted-globals'],
   ['core/src/model.ts', 'new Audio()', 'no-restricted-globals'],
