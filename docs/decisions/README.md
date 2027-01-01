@@ -22,8 +22,11 @@ Independent tracks accommodate simultaneous parts. Shared tracks avoid duplicate
 
 A single npm workspace lets schema, fixtures and reference code change together. Keep parsing, validation and timeline calculation as distinct core modules until independent adoption warrants separate packages. Karamel stays an external consumer to expose integration problems early.
 
+## Accepted decisions
+
+- [008 — Lyric flow, independent pages and global clears](008-lyric-flow.md)
+
 ## Proposed decisions
 
 - [006 — One active cue per voice](006-voice-overlap.md)
 - [007 — KaraXML draft namespace](007-namespace.md)
-- [008 — Lyric flow, independent pages and global clears](008-lyric-flow.md)
