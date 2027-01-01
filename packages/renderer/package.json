@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "build:deps": "npm --prefix ../core run build",
     "typecheck": "npm run build:deps && tsc --noEmit",
     "build": "npm run build:deps && tsc"
