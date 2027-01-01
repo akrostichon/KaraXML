@@ -60,7 +60,7 @@ compiled CLI and uses the existing demo MP3 in Chromium.
 A short gradient approaches the first word during the final 1.5 seconds
 of any gap before a line, replacing the countdown at that instant. Touching lines have no lead-in. Reduced motion
 keeps this marker still. The countdown has its own row immediately above the upcoming lyrics. Its centered rail is no wider
-than 13 em or 64% of the lane. The fill shrinks over the final three seconds of a gap of at least three
+than 7.5 em or 64% of the lane. The fill drains to zero over up to three seconds before the marker starts (or before onset without a marker). This applies to gaps of at least three
 seconds before a cue, including the intro. Reduced motion keeps it full.
 Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 4000,
 leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap

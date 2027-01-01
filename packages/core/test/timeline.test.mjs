@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parse } from '../src/node.ts';
-import { createTimeline } from '../src/index.ts';
+import { countInRemaining, createTimeline } from '../src/index.ts';
 
 // Adapted from docs/timing.md with original synthetic voice and shared cues.
 const xml = `<song xmlns="https://github.com/akrostichon/KaraXML" version="0.1">
@@ -111,4 +111,16 @@ test('count-in windows follow actual per-voice gaps, including backward seeks', 
     assert.equal(t.countInsAt(1).length, Number(start >= 3000));
     assert.deepEqual(t.countInsAt(start + 50, { minimumMs: 1 }), []);
   }
+});
+
+test('the rail reaches zero at the approach, including short windows and seeks', () => {
+  const gap = { voiceId: 'a', start: 3000, end: 7000 };
+  const at = (ms, options) => countInRemaining(gap, ms, options, 1500);
+  assert.deepEqual(
+    [2999, 3000, 4250, 5499, 5500, 7000, 4250].map((ms) => at(ms)),
+    [0, 1, 0.5, 1 / 2500, 0, 0, 0.5],
+  );
+  assert.equal(at(5000, { leadMs: 1000 }), 0.5);
+  assert.equal(at(4250, false), 0);
+  assert.equal(countInRemaining(gap, 5500), 0.5);
 });

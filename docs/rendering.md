@@ -14,9 +14,9 @@ Highlight the current span. For a basic LRC line this means the entire line. Fil
 
 Before a line following a gap, approach the first word in reading direction over the last 1500 ms. The marker replaces the rail at the handoff, including the exact boundary. Short gaps use a shorter distance at the same speed. The long-rest countdown occupies one full line immediately above the lyrics it introduces. Reserve that line during layout so the text stays in place at handoff. Reduced motion keeps both indicators static.
 
-For each voice, merge touching or overlapping occupied intervals across its tracks. Find the gap from the previous end or media start to the next start. With no upcoming cue there is no count-in. Start with a configurable minimum gap of 3000 ms and a lead-in of 3000 ms. For an eligible gap show a shrinking bar from max(gap start, next start minus lead-in) until the next onset. Allow disabling it. These are prototype defaults, not XML requirements.
+For each voice, merge touching or overlapping occupied intervals across its tracks. Find the gap from the previous end or media start to the next start. With no upcoming cue there is no count-in. Start with a configurable minimum gap of 3000 ms and a lead-in of 3000 ms. For an eligible gap the rail drains over at most the lead-in duration, ending at the start of the approach (or at onset when no marker applies). Start no earlier than the gap. Limit width to 7.5 em or 64% of the lane, whichever is smaller. Allow disabling it. These are prototype defaults, not XML requirements.
 
-For the [timing example](timing.md), the 4400 ms rest qualifies. The bar is full at 3000 ms, half at 4500 ms and gone at 6000 ms. The 1000 ms intro is too short. Test gaps of 2999, 3000 and 3001 ms and a seek halfway through a rest.
+For the [timing example](timing.md), the 4400 ms rest qualifies. The bar is full at 1600 ms, half at 3050 ms and empty at 4500 ms. The marker then approaches until 6000 ms. The 1000 ms intro is too short. Test gaps of 2999, 3000 and 3001 ms and a seek halfway through a rest.
 
 ## Duet
 
