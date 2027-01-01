@@ -4,6 +4,7 @@ import { isBuiltin } from 'node:module';
 
 const allowed = {
   core: [],
+  archive: ['core'],
   renderer: ['core'],
   player: ['renderer', 'core'],
   converter: ['core'],

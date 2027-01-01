@@ -19,6 +19,8 @@ for (const [filePath, code, rule] of [
   ['converter/src/index.ts', "await import('fs/promises')", 'architecture/import'],
   ['converter/src/index.ts', "import '@karaxml/core/browser'", 'architecture/import'],
   ['player/src/index.ts', "import 'node:path'", 'architecture/import'],
+  ['player/src/index.ts', "import '@karaxml/archive'", 'architecture/import'],
+  ['archive/src/index.ts', "import '@karaxml/core/browser'", null],
   ['core/src/index.ts', "import './node.ts'", 'architecture/import'],
   ['renderer/src/index.ts', "import '@karaxml/core/node'", 'architecture/import'],
   ['renderer/src/index.ts', "import '@karaxml/core'", null],
