@@ -173,8 +173,19 @@ try {
       row.firstChild.style.backgroundImage
     )
       throw Error('Style precedence');
+    for (const ms of [1000, 1250, 999, 1000]) {
+      custom.renderAt(ms);
+      const span = row.firstChild;
+      if ((span.getAttribute('aria-current') === 'true') !== ms >= 1000)
+        throw Error('marker=none lost semantic cue at ' + ms);
+      if (span.style.textDecoration || span.style.backgroundImage || span.style.backgroundColor)
+        throw Error('marker=none added a visual cue at ' + ms);
+    }
     custom.dispose();
-    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
+    const solo = structuredClone(song);
+    // An unused voice has an all-song gap and must not mask the singer's actual rest.
+    solo.voices.unshift({ id: 'unused', label: 'Unused' });
+    const rest = createRenderer(host, solo, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
     const bar = host.querySelector('[data-count-in]');
     if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
     const entry = host.querySelector('[data-entry]');

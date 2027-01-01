@@ -6,6 +6,8 @@ Preserve the active text, upcoming line and singer identity across seeks. Text a
 
 Apply defaults, document preferences, host settings and finally user overrides, in that order. Accept bounded colors, font choices, layout and marker preferences. Insert text as text nodes. Preserve Unicode clusters, punctuation, intentional spacing and writing direction. Never synthesize spaces between every pair of spans.
 
+With `marker="none"`, omit the progressive fill, underline, highlight and short entry marker. Keep `aria-current` and scrolling. A long countdown is separate and can still be disabled with `countIn: false`.
+
 Start with DOM text and CSS or SVG markers. Measure visible lines after fonts load. Invalidate on resize, font changes and layout changes. Avoid layout reads during ordinary animation frames. Exercise long lines, bidirectional text and 720p through 4K. Keep active and upcoming lyrics legible without relying solely on color.
 
 ## Solo and rests
@@ -24,3 +26,12 @@ For the [timing example](timing.md), the 4400 ms rest qualifies. The bar is full
 ## Duet
 
 Use separate lanes, role labels, colors and independent markers. Singing in one lane must not cancel the other voice’s upcoming cue. Select the indicator separately per voice. A short gap in one lane may show a marker during a long countdown in the other. A shared track references both voices. Show the same timed text once in each participating lane. Keep both lanes fixed for the entire duet. Test alternating, simultaneous, shared and returning solo passages. Report unsupported voice counts and ambiguous conflicts clearly. Do not silently drop lyrics. The [0.1 conflict rule](../spec/0.1/README.md#time-and-silence) rejects overlapping assignments to the same voice.
+
+## Renderer internals
+
+Import the public API from `renderer/dist/index.js`. Ship its full module graph, including sibling JavaScript files. The renderer samples one timeline per frame and gives each participating voice a lane. Each lane owns its observers and coordinates four parts.
+
+- `styles.ts` resolves preferences and `lyrics.ts` builds text nodes with typed marker and countdown metadata.
+- `layout.ts` reads geometry before writing direction styles. Its wrapped-line calculations are tested without a browser.
+- `highlighting.ts` visits crossed onsets and tracks the one current span allowed per voice.
+- `countin.ts` positions the entry marker or countdown using cached measurements and the core gap policy.
