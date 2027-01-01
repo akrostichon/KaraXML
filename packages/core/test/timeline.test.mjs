@@ -113,14 +113,13 @@ test('count-in windows follow actual per-voice gaps, including backward seeks', 
   }
 });
 
-test('the rail reaches zero at the approach, including short windows and seeks', () => {
+test('a countdown runs to onset without changing type in its last seconds', () => {
   const gap = { voiceId: 'a', start: 3000, end: 7000 };
-  const at = (ms, options) => countInRemaining(gap, ms, options, 1500);
+  const at = (ms, options) => countInRemaining(gap, ms, options);
   assert.deepEqual(
-    [2999, 3000, 4250, 5499, 5500, 7000, 4250].map((ms) => at(ms)),
-    [0, 1, 0.5, 1 / 2500, 0, 0, 0.5],
+    [3999, 4000, 5500, 6999, 7000, 5500].map((ms) => at(ms)),
+    [0, 1, 0.5, 1 / 3000, 0, 0.5],
   );
-  assert.equal(at(5000, { leadMs: 1000 }), 0.5);
-  assert.equal(at(4250, false), 0);
-  assert.equal(countInRemaining(gap, 5500), 0.5);
+  assert.equal(at(6500, { leadMs: 1000 }), 0.5);
+  assert.equal(at(5500, false), 0);
 });

@@ -174,13 +174,19 @@ try {
     )
       throw Error('Style precedence');
     custom.dispose();
-    const rest = createRenderer(host, song, 10000, () => 2250, { countIn: { minimumMs: 2000 } });
+    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
     const bar = host.querySelector('[data-count-in]');
     if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
     const entry = host.querySelector('[data-entry]');
-    rest.renderAt(2499);
-    if (bar.hidden || !entry.hidden) throw Error('Early handoff');
-    if (bar.style.transform !== 'scaleX(0.002)') throw Error('Rail did not drain before marker');
+    for (const ms of [2000, 2499, 2500, 3500, 3999, 3000]) {
+      rest.renderAt(ms);
+      if (
+        bar.hidden ||
+        !entry.hidden ||
+        Math.abs(parseFloat(bar.style.transform.slice(7)) - (4000 - ms) / 2000) > 0.00001
+      )
+        throw Error('Long gap must count down to onset ' + ms);
+    }
     if (bar.parentElement.offsetWidth > parseFloat(getComputedStyle(bar).fontSize) * 7.6)
       throw Error('Rail too wide');
     const targetLine = host.querySelectorAll('[role=group]')[1];
@@ -195,15 +201,13 @@ try {
       rect.top < host.getBoundingClientRect().top - 1
     )
       throw Error('Countdown must occupy one line above the upcoming lyrics');
-    rest.renderAt(2500);
-    if (!bar.hidden || entry.hidden) throw Error('Overlapping indicators');
-    if (Math.abs(targetLine.getBoundingClientRect().top - lineTop) > 1) throw Error('Handoff moved lyrics');
-    rest.renderAt(3000);
-    if (!entry || entry.hidden) throw Error('Missing approach');
-    if (bar.parentElement.offsetWidth > host.clientWidth * 0.7) throw Error('Oversized count-in');
+    rest.renderAt(3999);
+    if (Math.abs(targetLine.getBoundingClientRect().top - lineTop) > 1) throw Error('Countdown moved lyrics');
+    rest.renderAt(100);
     const before = entry.getBoundingClientRect().left;
-    rest.renderAt(3900);
-    if (entry.getBoundingClientRect().left <= before) throw Error('No approach');
+    rest.renderAt(900);
+    if (entry.hidden || !bar.hidden || entry.getBoundingClientRect().left <= before)
+      throw Error('No short approach');
     rest.renderAt(1500);
     if (!entry.hidden) throw Error('Continuous cue');
     rest.renderAt(500);
@@ -211,6 +215,24 @@ try {
     rest.renderAt(4000);
     if (!bar.hidden || !entry.hidden) throw Error('Late indicator');
     rest.dispose();
+    for (const length of [2999, 3000, 3001]) {
+      const fixture = structuredClone(song);
+      fixture.tracks[0].lines.splice(0, 1);
+      const intro = fixture.tracks[0].lines[0].spans[0];
+      intro.start = length;
+      const check = createRenderer(host, fixture, 10000, () => length - 1, { countIn: { leadMs: 500 } });
+      for (const ms of [length - 1, length - 1000, length - 500, length]) {
+        check.renderAt(ms);
+        const showEntry = length < 3000 && ms < length;
+        const showBar = length >= 3000 && ms >= length - 500 && ms < length;
+        if (
+          host.querySelector('[data-entry]').hidden === showEntry ||
+          host.querySelector('[data-count-in]').hidden === showBar
+        )
+          throw Error('Gap class ' + length + ' at ' + ms);
+      }
+      check.dispose();
+    }
     const duet = structuredClone(song);
     duet.voices = [
       { id: 'a', label: 'Upper' },
@@ -263,7 +285,7 @@ try {
     pair.dispose();
     duet.tracks[0].lines[0].spans[0].start = 1000;
     const staggered = createRenderer(host, duet, 10000, () => 500);
-    for (const ms of [500, 999, 1000, 1499, 1500, 500]) {
+    for (const ms of [500, 999, 1000, 1499, 1500, 2999, 3000, 500]) {
       staggered.renderAt(ms);
       const upper = host.querySelector('[data-lane=a]');
       const lower = host.querySelector('[data-lane=b]');
@@ -275,12 +297,12 @@ try {
       )
         throw Error('Wrong duet countdown row');
       if (
-        upper.querySelector('[data-entry]').hidden !== ms >= 1000 ||
+        upper.querySelector('[data-entry]').hidden !== (ms >= 1000 && ms < 2500) ||
         !upper.querySelector('[data-count-in]').hidden ||
-        lower.querySelector('[data-count-in]').hidden !== ms >= 1500 ||
-        lower.querySelector('[data-entry]').hidden !== ms < 1500
+        lower.querySelector('[data-count-in]').hidden !== ms >= 3000 ||
+        !lower.querySelector('[data-entry]').hidden
       )
-        throw Error('Independent handoff ' + ms);
+        throw Error('Independent gap choice ' + ms);
     }
     staggered.dispose();
     duet.voices.push({ id: 'c', label: 'C' });
