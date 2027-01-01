@@ -40,8 +40,7 @@ A cyan fill follows absolute media time across each timed span and stays
 on completed text. A wrapped cue uses measured widths to follow the text.
 Reduced motion marks the whole active cue immediately. Forced colors
 retain the underline without a gradient.
-Geometry is refreshed on resize and font loading. Separate duet lanes,
-and rest bars are later features.
+Geometry is refreshed on resize and font loading.
 
 Pass an optional final argument to either factory, for example
 `{host: {font: 'serif'}, user: {marker: 'highlight'}}`. The renderer applies
@@ -67,3 +66,11 @@ Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 40
 leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
 boundary. An omitted end extends to the next onset or media end, so mark
 rests explicitly. Timestamps alone cannot reveal an unmarked rest.
+
+## Duets
+
+Two referenced voices get labeled upper and lower lanes in declaration
+order, with cyan and pink fills. Each voice has its own timing. A short entry marker in one lane can coexist with a countdown in the other.
+A shared cue is stored once and displayed in both lanes in their own colors.
+Both solo lanes remain available for the next entries. The 0.1 overlap
+rule still applies. More than two referenced voices raise a RangeError.

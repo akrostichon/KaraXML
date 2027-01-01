@@ -43,7 +43,78 @@ export function createRenderer(
   clock: () => number,
   options: RendererOptions = {},
 ) {
+  const used = song.voices.filter((v) => song.tracks.some((t) => t.voices.includes(v.id)));
+  if (used.length > 2) throw new RangeError('Renderer supports at most two visible voices');
   const timeline = createTimeline(song, durationMs);
+  const initial = clock();
+  const frames = timeline.stateAt;
+  const first = frames(initial);
+  if (used.length < 2) {
+    const lane = createLane(host, song, options, timeline, initial, first);
+    return {
+      renderAt(ms = clock()) {
+        lane.update(ms, frames(ms));
+      },
+      dispose: () => lane.dispose(),
+    };
+  }
+
+  const stage = document.createElement('div');
+  stage.style.cssText = 'height:100%;position:relative';
+  host.append(stage);
+  const lanes = used.map((voice, index) => {
+    const panel = document.createElement('div');
+    panel.dataset.lane = voice.id;
+    panel.style.cssText =
+      'position:absolute;inset-inline:0;display:grid;grid-template-rows:auto minmax(0,1fr)';
+    panel.style.height = '50%';
+    panel.style.top = index === 0 ? '0' : '50%';
+    const title = document.createElement('div');
+    title.textContent = voice.label;
+    title.style.cssText = 'font:bold 1em sans-serif;text-align:center;overflow-wrap:anywhere';
+    title.style.color = index === 0 ? '#36d6ff' : '#ff86d8';
+    const body = document.createElement('div');
+    panel.append(title, body);
+    stage.append(panel);
+    const tracks = song.tracks.filter((t) => t.voices.includes(voice.id));
+    return createLane(
+      body,
+      { ...song, tracks },
+      options,
+      timeline,
+      initial,
+      first,
+      title.style.color,
+      voice.id,
+    );
+  });
+  function show(ms: number, frame: Frame) {
+    for (const lane of lanes) lane.update(ms, frame);
+  }
+  show(initial, first);
+  return {
+    renderAt(ms = clock()) {
+      show(ms, frames(ms));
+    },
+    dispose() {
+      for (const lane of lanes) lane.dispose();
+      stage.remove();
+    },
+  };
+}
+
+type Frame = ReturnType<ReturnType<typeof createTimeline>['stateAt']>;
+
+function createLane(
+  host: HTMLElement,
+  song: Song,
+  options: RendererOptions,
+  timeline: ReturnType<typeof createTimeline>,
+  initial: number,
+  first: Frame,
+  accent = '#36d6ff',
+  voice?: string,
+) {
   const viewport = document.createElement('div');
   viewport.style.cssText =
     'height:100%;overflow:auto;position:relative;overflow-wrap:anywhere;white-space:pre-wrap;line-height:2;container-type:size;scroll-behavior:auto;overflow-anchor:none';
@@ -52,7 +123,10 @@ export function createRenderer(
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
   content.style.cssText =
-    'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding:.5em min(2em,12cqw)';
+    'position:relative;font-size:clamp(16px,min(5cqw,14cqh),120px);padding:.5em min(2em,12cqw)';
+  if (voice === undefined) content.style.fontSize = 'clamp(16px,min(5cqw,8cqh),120px)';
+  else viewport.style.lineHeight = '1.5';
+  content.style.setProperty('--accent', accent);
   const slots = new Map<HTMLElement, HTMLElement>();
   const rail = document.createElement('div');
   rail.style.cssText =
@@ -64,7 +138,7 @@ export function createRenderer(
   entry.style.cssText =
     'position:absolute;pointer-events:none;width:.65em;height:.82em;top:0;left:0;background:linear-gradient(to right,transparent,currentColor);border-radius:.08em';
   entry.setAttribute('aria-hidden', 'true');
-  bar.style.backgroundColor = entry.style.color = '#36d6ff';
+  bar.style.backgroundColor = entry.style.color = accent;
   bar.dataset.countIn = '';
   rail.setAttribute('aria-hidden', 'true');
   rail.append(bar);
@@ -103,7 +177,9 @@ export function createRenderer(
     if (
       options.countIn !== false &&
       line.spans.some((span) =>
-        timeline.countInsAt(span.start - 1, options.countIn).some((b) => track.voices.includes(b.voiceId)),
+        timeline
+          .countInsAt(span.start - 1, options.countIn)
+          .some((b) => voice === undefined || b.voiceId === voice),
       )
     ) {
       const slot = document.createElement('div');
@@ -117,7 +193,8 @@ export function createRenderer(
 
   const anchors = new Map<HTMLSpanElement, { x: number; y: number; rtl: boolean; room: number }>();
   let disposed = false;
-  let sample = clock();
+  let sample = initial;
+  let frame = first;
   let active: HTMLSpanElement[] = [];
   ordered.sort((a, b) => a.start - b.start);
   let cursor = 0;
@@ -134,16 +211,20 @@ export function createRenderer(
     }
     if (!node.style.backgroundImage) {
       node.style.backgroundImage =
-        'linear-gradient(var(--direction), #36d6ff var(--progress), currentColor var(--progress))';
+        'linear-gradient(var(--direction), var(--accent) var(--progress), currentColor var(--progress))';
       node.style.backgroundClip = 'text';
       node.style.webkitTextFillColor = 'transparent';
     }
     node.style.setProperty('--progress', fraction * 100 + '%');
   }
 
-  function renderAt(ms = clock()) {
+  function update(ms: number, current: Frame) {
     if (disposed) return;
-    const state = timeline.stateAt(ms);
+    frame = current;
+    const state = {
+      active: frame.active.filter((c) => nodes.has(c.path)),
+      upcoming: frame.upcoming.filter((c) => nodes.has(c.path)).sort((a, b) => a.start - b.start),
+    };
     sample = ms;
     const next = state.active.map((cue) => nodes.get(cue.path)!);
     // Only visit crossed onsets, including skipped cues and backward seeks.
@@ -168,7 +249,7 @@ export function createRenderer(
     active = next;
     const target = active[0] ?? nodes.get(state.upcoming[0]?.path ?? '');
     const cue = state.active[0];
-    const gap = state.gaps[0];
+    const gap = frame.gaps.find((g) => voice === undefined || g.voiceId === voice);
     const anchor = target && anchors.get(target);
     const remaining = gap && target && !cue ? countInRemaining(gap, ms, options.countIn) : 0;
     rail.hidden = bar.hidden = remaining === 0;
@@ -255,10 +336,10 @@ export function createRenderer(
       );
     }
     lastTop = undefined;
-    renderAt(sample);
+    update(sample, frame);
   }
 
-  const refresh = () => renderAt(sample);
+  const refresh = () => update(sample, frame);
   function refreshContrast() {
     for (let i = 0; i < cursor; i++) paint(ordered[i]!.node, 1);
     refresh();
@@ -272,7 +353,7 @@ export function createRenderer(
   document.fonts.addEventListener('loadingdone', measure);
   measure();
   return {
-    renderAt,
+    update,
     dispose() {
       disposed = true;
       observer.disconnect();

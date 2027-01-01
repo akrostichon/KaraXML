@@ -233,6 +233,86 @@ try {
       }
       check.dispose();
     }
+    const duet = structuredClone(song);
+    duet.voices = [
+      { id: 'a', label: 'Upper' },
+      { id: 'b', label: 'Lower' },
+    ];
+    const track = (id, voices, intervals) => ({
+      id,
+      voices,
+      lines: intervals.map(([start, end, text]) => ({
+        spans: [{ text, start, end, explicitEnd: true, path: id + start }],
+      })),
+    });
+    duet.tracks = [
+      track(
+        'a',
+        ['a'],
+        [
+          [0, 2000, 'A'],
+          [4000, 5000, 'AA'],
+          [6000, 8000, 'Return'],
+        ],
+      ),
+      track('b', ['b'], [[3000, 5000, 'B']]),
+      track('both', ['a', 'b'], [[5000, 6000, 'Together']]),
+    ];
+    const pair = createRenderer(host, duet, 10000, () => 0);
+    if (host.querySelectorAll('[data-lane]').length !== 2) throw Error('Missing duet lanes');
+    if (host.textContent.split('Together').length !== 3) throw Error('Missing shared copy');
+    const upperHeight = host.querySelector('[data-lane=a]').clientHeight;
+    for (const [ms, expected] of [
+      [5000, 'TogetherTogether'],
+      [6000, 'Return'],
+      [4000, 'AAB'],
+      [3000, 'B'],
+      [1000, 'A'],
+      [5999, 'TogetherTogether'],
+      [0, 'A'],
+    ]) {
+      pair.renderAt(ms);
+      if (host.querySelector('[data-lane=a]').clientHeight !== upperHeight) throw Error('Lane jump');
+      const visible = [...host.querySelectorAll('[aria-current]')].filter(
+        (n) => getComputedStyle(n).visibility === 'visible',
+      );
+      if (visible.map((n) => n.textContent).join('') !== expected) throw Error('Duet seek ' + ms);
+      if (ms === 1000 && !host.querySelector('[data-lane=b] [data-count-in]:not([hidden])'))
+        throw Error('Suppressed B');
+      if (ms === 4000 && visible[0].getBoundingClientRect().bottom > visible[1].getBoundingClientRect().top)
+        throw Error('Overlapping voices');
+    }
+    pair.dispose();
+    duet.tracks[0].lines[0].spans[0].start = 1000;
+    const staggered = createRenderer(host, duet, 10000, () => 500);
+    for (const ms of [500, 999, 1000, 1499, 1500, 2999, 3000, 500]) {
+      staggered.renderAt(ms);
+      const upper = host.querySelector('[data-lane=a]');
+      const lower = host.querySelector('[data-lane=b]');
+      const slotB = lower.querySelector('[data-count-in]').parentElement.parentElement;
+      if (
+        slotB.nextElementSibling !== lower.querySelector('[role=group]') ||
+        slotB.getBoundingClientRect().top < lower.getBoundingClientRect().top - 1 ||
+        upper.querySelector('[data-count-in]').parentElement.parentElement === slotB
+      )
+        throw Error('Wrong duet countdown row');
+      if (
+        upper.querySelector('[data-entry]').hidden !== (ms >= 1000 && ms < 2500) ||
+        !upper.querySelector('[data-count-in]').hidden ||
+        lower.querySelector('[data-count-in]').hidden !== ms >= 3000 ||
+        !lower.querySelector('[data-entry]').hidden
+      )
+        throw Error('Independent gap choice ' + ms);
+    }
+    staggered.dispose();
+    duet.voices.push({ id: 'c', label: 'C' });
+    duet.tracks.push(track('c', ['c'], [[1000, 2000, 'C']]));
+    try {
+      createRenderer(host, duet, 10000, () => 0);
+      throw Error('Missing voice limit');
+    } catch (error) {
+      if (!error.message.includes('at most two')) throw error;
+    }
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
