@@ -1,4 +1,10 @@
-import { countInRemaining, createTimeline, type CountInOptions, type Song } from '../../core/dist/index.js';
+import {
+  usesCountdown,
+  countInRemaining,
+  createTimeline,
+  type CountInOptions,
+  type Song,
+} from '../../core/dist/index.js';
 
 export type { Song };
 
@@ -164,8 +170,7 @@ export function createRenderer(
     const cue = state.active[0];
     const gap = state.gaps[0];
     const anchor = target && anchors.get(target);
-    const remaining =
-      gap && target && !cue ? countInRemaining(gap, ms, options.countIn, anchor ? approachMs : 0) : 0;
+    const remaining = gap && target && !cue ? countInRemaining(gap, ms, options.countIn) : 0;
     rail.hidden = bar.hidden = remaining === 0;
     bar.style.transform = 'scaleX(' + (motion.matches && remaining ? 1 : remaining) + ')';
     if (remaining && target) {
@@ -173,7 +178,14 @@ export function createRenderer(
       if (slot && rail.parentElement !== slot) slot.append(rail);
     }
     entry.hidden = true;
-    if (!cue && anchor && gap && options.countIn !== false && gap.end - ms <= approachMs) {
+    if (
+      !cue &&
+      anchor &&
+      gap &&
+      options.countIn !== false &&
+      !usesCountdown(gap, options.countIn) &&
+      gap.end - ms <= approachMs
+    ) {
       const seconds = motion.matches ? 0 : (gap.end - ms) / 1000;
       const travel = Math.min(seconds * 0.8, Math.max(0, anchor.room - 0.8));
       const distance = anchor.rtl ? 0.1 + travel : -0.75 - travel;

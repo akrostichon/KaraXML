@@ -57,11 +57,12 @@ compiled CLI and uses the existing demo MP3 in Chromium.
 
 ## Count-ins
 
-A short gradient approaches the first word during the final 1.5 seconds
-of any gap before a line, replacing the countdown at that instant. Touching lines have no lead-in. Reduced motion
-keeps this marker still. The countdown has its own row immediately above the upcoming lyrics. Its centered rail is no wider
-than 7.5 em or 64% of the lane. The fill drains to zero over up to three seconds before the marker starts (or before onset without a marker). This applies to gaps of at least three
-seconds before a cue, including the intro. Reduced motion keeps it full.
+A gap of at least three seconds gets only a countdown, draining to the
+vocal onset over its last three seconds. Its centered row above the lyrics
+limits the rail to 7.5 em or 64% of the lane. Shorter gaps before a line
+get only a gradient approaching the first word for up to 1.5 seconds.
+The full gap determines the choice, even after seeking. Touching lines
+and the outro get neither. Reduced motion keeps the indicator static.
 Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 4000,
 leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
 boundary. An omitted end extends to the next onset or media end, so mark
