@@ -176,10 +176,13 @@ try {
     custom.dispose();
     const rest = createRenderer(host, song, 10000, () => 2250, { countIn: { minimumMs: 2000 } });
     const bar = host.querySelector('[data-count-in]');
-    if (bar.hidden || bar.style.transform !== 'scaleX(0.875)') throw Error('Half rest');
+    if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
     const entry = host.querySelector('[data-entry]');
     rest.renderAt(2499);
     if (bar.hidden || !entry.hidden) throw Error('Early handoff');
+    if (bar.style.transform !== 'scaleX(0.002)') throw Error('Rail did not drain before marker');
+    if (bar.parentElement.offsetWidth > parseFloat(getComputedStyle(bar).fontSize) * 7.6)
+      throw Error('Rail too wide');
     const targetLine = host.querySelectorAll('[role=group]')[1];
     const slot = bar.parentElement.parentElement;
     const rect = slot.getBoundingClientRect();
