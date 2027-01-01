@@ -17,6 +17,7 @@ export { validate } from './validate.ts';
 export type { ClearScreen, LyricFlow, Diagnostic, Result, Song, Span, XmlElement } from './model.ts';
 export {
   usesCountdown,
+  approachMs,
   countInRemaining,
   createTimeline,
   type CountInOptions,

@@ -81,5 +81,12 @@ song requesting scrolling yields a successful parse with a `SCROLLING_CONFLICT`
 entry in `song.warnings` at `/song/@lyricFlow`. Surface it during authoring.
 Both versions expose `events` in chronological order. Each entry is a global
 clear with `at` and an optional `revealAt`. An empty list means no authored clears.
-The reader validates this data. Timeline and renderer support for the new
-presentation rules is tracked in #47–49.
+
+Pass count-in preferences as the third argument to `createTimeline` to
+configure automatic reveals. Disabled indicators retain default reveal timing.
+`stateAt` returns the visible segment (zero before the first clear, then
+the one-based clear index, or -1 during a blank). Active and upcoming cues
+belong to that segment. Gaps continue to describe the actual vocal schedule.
+`cueAtPath` supplies the resolved end, line onset and segment for measured
+layout. `reservesCountdown` identifies long gaps even when an authored clear
+would hide the entire indicator.
