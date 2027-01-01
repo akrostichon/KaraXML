@@ -9,6 +9,8 @@ export type Cue = Readonly<
   }
 >;
 
+export type CountInOptions = false | { minimumMs?: number; leadMs?: number };
+
 export interface Gap {
   voiceId: string;
   start: number;
@@ -76,5 +78,28 @@ export function createTimeline(song: Song, durationMs: number) {
     return { active: [...active], upcoming: [...upcoming], gaps };
   }
 
-  return { stateAt };
+  function countInsAt(ms: number, options: CountInOptions = {}) {
+    return stateAt(ms).gaps.flatMap((gap) => {
+      if (gap.end === durationMs) return [];
+      const remaining = countInRemaining(gap, ms, options);
+      return remaining ? [{ voiceId: gap.voiceId, remaining }] : [];
+    });
+  }
+
+  return { stateAt, countInsAt };
+}
+
+/** Select the indicator from the entire gap, even after a seek. */
+export function usesCountdown(gap: Gap, options: CountInOptions = {}) {
+  if (options === false) return false;
+  const { minimumMs = 3000, leadMs = 3000 } = options;
+  if (!Number.isFinite(minimumMs) || minimumMs < 0 || !Number.isFinite(leadMs) || leadMs <= 0)
+    throw new RangeError('Invalid count-in window');
+  return gap.end - gap.start >= minimumMs;
+}
+
+export function countInRemaining(gap: Gap, ms: number, options: CountInOptions = {}) {
+  if (options === false || !usesCountdown(gap, options)) return 0;
+  const from = Math.max(gap.start, gap.end - (options.leadMs ?? 3000));
+  return ms >= from && ms < gap.end ? (gap.end - ms) / (gap.end - from) : 0;
 }

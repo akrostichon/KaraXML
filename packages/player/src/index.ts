@@ -15,13 +15,61 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob, preferenc
   const url = URL.createObjectURL(mp3);
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
+  let view: ReturnType<typeof attachLyrics> | undefined;
+  function release() {
+    listeners.abort();
+    view?.dispose();
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    URL.revokeObjectURL(url);
+  }
+  function fail(message: string) {
+    release();
+    lyrics.setAttribute('role', 'alert');
+    lyrics.textContent = message;
+  }
+
+  audio.addEventListener(
+    'loadedmetadata',
+    () => {
+      try {
+        view = attachLyrics(lyrics, song, audio, preferences);
+        audio.controls = true;
+      } catch (error) {
+        fail(String(error));
+      }
+    },
+    { ...options, once: true },
+  );
+  audio.addEventListener('error', () => fail('Cannot play this local MP3.'), options);
+  audio.src = url;
+
+  return {
+    audio,
+    dispose() {
+      if (!listeners.signal.aborted) release();
+      panel.remove();
+    },
+  };
+}
+
+/** Bind after metadata. The host retains the audio element and its URL. */
+export function attachLyrics(
+  host: HTMLElement,
+  song: Song,
+  audio: HTMLAudioElement,
+  preferences?: RendererOptions,
+) {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
   const clock = () => audio.currentTime * 1000;
-  let view: ReturnType<typeof createRenderer> | undefined;
+  const view = createRenderer(host, song, Math.round(audio.duration * 1000), clock, preferences);
   let frame: number | undefined;
-  let playing = false;
+  let playing = !audio.paused && audio.readyState >= 3;
 
   function sample() {
-    view?.renderAt();
+    view.renderAt();
   }
   function stop() {
     if (frame !== undefined) cancelAnimationFrame(frame);
@@ -36,34 +84,6 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob, preferenc
     playing = false;
     tick();
   }
-  function release() {
-    listeners.abort();
-    stop();
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-    URL.revokeObjectURL(url);
-    view?.dispose();
-  }
-  function fail(message: string) {
-    release();
-    lyrics.setAttribute('role', 'alert');
-    lyrics.textContent = message;
-  }
-
-  audio.addEventListener(
-    'loadedmetadata',
-    () => {
-      try {
-        view = createRenderer(lyrics, song, Math.round(audio.duration * 1000), clock, preferences);
-        audio.controls = true;
-      } catch (error) {
-        fail(String(error));
-      }
-    },
-    { ...options, once: true },
-  );
-  audio.addEventListener('error', () => fail('Cannot play this local MP3.'), options);
   audio.addEventListener(
     'playing',
     () => {
@@ -75,13 +95,12 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob, preferenc
   for (const event of ['pause', 'waiting', 'ended']) audio.addEventListener(event, freeze, options);
   for (const event of ['seeking', 'seeked', 'ratechange']) audio.addEventListener(event, tick, options);
   document.addEventListener('visibilitychange', tick, options);
-  audio.src = url;
-
+  tick();
   return {
-    audio,
     dispose() {
-      if (!listeners.signal.aborted) release();
-      panel.remove();
+      listeners.abort();
+      stop();
+      view.dispose();
     },
   };
 }

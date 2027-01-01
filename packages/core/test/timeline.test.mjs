@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parse } from '../src/node.ts';
-import { createTimeline } from '../src/index.ts';
+import { countInRemaining, createTimeline } from '../src/index.ts';
 
 // Adapted from docs/timing.md with original synthetic voice and shared cues.
 const xml = `<song xmlns="https://github.com/akrostichon/KaraXML" version="0.1">
@@ -87,4 +87,39 @@ test('absolute hour and seeded seeks with device calibration', () => {
     }
   }
   assert.deepEqual(input, before);
+});
+
+test('count-in windows follow actual per-voice gaps, including backward seeks', () => {
+  const timeline = createTimeline(song(), 8000);
+  const at = (ms, options) => timeline.countInsAt(ms, options);
+  assert.deepEqual(at(0), []);
+  assert.deepEqual(at(2999), []);
+  assert.deepEqual(at(3000), [{ voiceId: 'lead', remaining: 1 }]);
+  assert.deepEqual(at(4500), [{ voiceId: 'lead', remaining: 0.5 }]);
+  assert.deepEqual(at(6000), []);
+  assert.deepEqual(at(4500, { leadMs: 2000 }), [{ voiceId: 'lead', remaining: 0.75 }]);
+  assert.deepEqual(at(7000, { minimumMs: 1 }), []);
+  assert.deepEqual(at(4500, false), []);
+  for (const start of [2999, 3000, 3001]) {
+    const input = song();
+    input.tracks = [input.tracks[0]];
+    const [first, second] = input.tracks[0].lines[0].spans;
+    first.start = start;
+    second.start = start + 100;
+    second.end = 6000;
+    const t = createTimeline(input, 8000);
+    assert.equal(t.countInsAt(1).length, Number(start >= 3000));
+    assert.deepEqual(t.countInsAt(start + 50, { minimumMs: 1 }), []);
+  }
+});
+
+test('a countdown runs to onset without changing type in its last seconds', () => {
+  const gap = { voiceId: 'a', start: 3000, end: 7000 };
+  const at = (ms, options) => countInRemaining(gap, ms, options);
+  assert.deepEqual(
+    [3999, 4000, 5500, 6999, 7000, 5500].map((ms) => at(ms)),
+    [0, 1, 0.5, 1 / 3000, 0, 0.5],
+  );
+  assert.equal(at(6500, { leadMs: 1000 }), 0.5);
+  assert.equal(at(5500, false), 0);
 });

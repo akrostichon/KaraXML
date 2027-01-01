@@ -10,6 +10,7 @@
     "test:browser": "node test/browser.mjs"
   },
   "dependencies": {
+    "@karaxml/core": "0.0.0",
     "@karaxml/renderer": "0.0.0"
   }
 }

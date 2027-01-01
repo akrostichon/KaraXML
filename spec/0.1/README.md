@@ -97,7 +97,7 @@ An empty LRC timestamp closes the preceding span without creating a cue.
    extends from its first start to its last resolved end. A gap inside
    that envelope stays silent. Groups introduce no extra active spans.
 5. Different tracks may overlap only where simultaneous spans have disjoint
-   voice sets. A shared track displays each cue once and occupies every
+   voice sets. A shared track stores each cue once, displays it in each participating lane and occupies every
    listed voice. Reject simultaneous assignments of the same voice, even
    for identical lyrics. Touching endpoints are valid. Check unresolved
    conflicts once duration is known.

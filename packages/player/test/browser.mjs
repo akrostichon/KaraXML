@@ -36,7 +36,11 @@ try {
   }
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', (route) => {
-    const { pathname } = new URL(route.request().url());
+    const { pathname, origin } = new URL(route.request().url());
+    if (origin !== 'https://karaxml.test' || route.request().method() !== 'GET') {
+      errors.push('Unexpected request');
+      return route.abort();
+    }
     if (pathname === '/')
       return route.fulfill({
         contentType: 'text/html',
@@ -170,6 +174,145 @@ try {
     )
       throw Error('Style precedence');
     custom.dispose();
+    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
+    const bar = host.querySelector('[data-count-in]');
+    if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
+    const entry = host.querySelector('[data-entry]');
+    for (const ms of [2000, 2499, 2500, 3500, 3999, 3000]) {
+      rest.renderAt(ms);
+      if (
+        bar.hidden ||
+        !entry.hidden ||
+        Math.abs(parseFloat(bar.style.transform.slice(7)) - (4000 - ms) / 2000) > 0.00001
+      )
+        throw Error('Long gap must count down to onset ' + ms);
+    }
+    if (bar.parentElement.offsetWidth > parseFloat(getComputedStyle(bar).fontSize) * 7.6)
+      throw Error('Rail too wide');
+    const targetLine = host.querySelectorAll('[role=group]')[1];
+    const slot = bar.parentElement.parentElement;
+    const rect = slot.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(targetLine).lineHeight);
+    const lineTop = targetLine.getBoundingClientRect().top;
+    if (
+      slot.nextElementSibling !== targetLine ||
+      Math.abs(rect.height - lineHeight) > 1 ||
+      Math.abs(rect.bottom - lineTop) > 1 ||
+      rect.top < host.getBoundingClientRect().top - 1
+    )
+      throw Error('Countdown must occupy one line above the upcoming lyrics');
+    rest.renderAt(3999);
+    if (Math.abs(targetLine.getBoundingClientRect().top - lineTop) > 1) throw Error('Countdown moved lyrics');
+    rest.renderAt(100);
+    const before = entry.getBoundingClientRect().left;
+    rest.renderAt(900);
+    if (entry.hidden || !bar.hidden || entry.getBoundingClientRect().left <= before)
+      throw Error('No short approach');
+    rest.renderAt(1500);
+    if (!entry.hidden) throw Error('Continuous cue');
+    rest.renderAt(500);
+    if (entry.hidden || !bar.hidden) throw Error('Short intro');
+    rest.renderAt(4000);
+    if (!bar.hidden || !entry.hidden) throw Error('Late indicator');
+    rest.dispose();
+    for (const length of [2999, 3000, 3001]) {
+      const fixture = structuredClone(song);
+      fixture.tracks[0].lines.splice(0, 1);
+      const intro = fixture.tracks[0].lines[0].spans[0];
+      intro.start = length;
+      const check = createRenderer(host, fixture, 10000, () => length - 1, { countIn: { leadMs: 500 } });
+      for (const ms of [length - 1, length - 1000, length - 500, length]) {
+        check.renderAt(ms);
+        const showEntry = length < 3000 && ms < length;
+        const showBar = length >= 3000 && ms >= length - 500 && ms < length;
+        if (
+          host.querySelector('[data-entry]').hidden === showEntry ||
+          host.querySelector('[data-count-in]').hidden === showBar
+        )
+          throw Error('Gap class ' + length + ' at ' + ms);
+      }
+      check.dispose();
+    }
+    const duet = structuredClone(song);
+    duet.voices = [
+      { id: 'a', label: 'Upper' },
+      { id: 'b', label: 'Lower' },
+    ];
+    const track = (id, voices, intervals) => ({
+      id,
+      voices,
+      lines: intervals.map(([start, end, text]) => ({
+        spans: [{ text, start, end, explicitEnd: true, path: id + start }],
+      })),
+    });
+    duet.tracks = [
+      track(
+        'a',
+        ['a'],
+        [
+          [0, 2000, 'A'],
+          [4000, 5000, 'AA'],
+          [6000, 8000, 'Return'],
+        ],
+      ),
+      track('b', ['b'], [[3000, 5000, 'B']]),
+      track('both', ['a', 'b'], [[5000, 6000, 'Together']]),
+    ];
+    const pair = createRenderer(host, duet, 10000, () => 0);
+    if (host.querySelectorAll('[data-lane]').length !== 2) throw Error('Missing duet lanes');
+    if (host.textContent.split('Together').length !== 3) throw Error('Missing shared copy');
+    const upperHeight = host.querySelector('[data-lane=a]').clientHeight;
+    for (const [ms, expected] of [
+      [5000, 'TogetherTogether'],
+      [6000, 'Return'],
+      [4000, 'AAB'],
+      [3000, 'B'],
+      [1000, 'A'],
+      [5999, 'TogetherTogether'],
+      [0, 'A'],
+    ]) {
+      pair.renderAt(ms);
+      if (host.querySelector('[data-lane=a]').clientHeight !== upperHeight) throw Error('Lane jump');
+      const visible = [...host.querySelectorAll('[aria-current]')].filter(
+        (n) => getComputedStyle(n).visibility === 'visible',
+      );
+      if (visible.map((n) => n.textContent).join('') !== expected) throw Error('Duet seek ' + ms);
+      if (ms === 1000 && !host.querySelector('[data-lane=b] [data-count-in]:not([hidden])'))
+        throw Error('Suppressed B');
+      if (ms === 4000 && visible[0].getBoundingClientRect().bottom > visible[1].getBoundingClientRect().top)
+        throw Error('Overlapping voices');
+    }
+    pair.dispose();
+    duet.tracks[0].lines[0].spans[0].start = 1000;
+    const staggered = createRenderer(host, duet, 10000, () => 500);
+    for (const ms of [500, 999, 1000, 1499, 1500, 2999, 3000, 500]) {
+      staggered.renderAt(ms);
+      const upper = host.querySelector('[data-lane=a]');
+      const lower = host.querySelector('[data-lane=b]');
+      const slotB = lower.querySelector('[data-count-in]').parentElement.parentElement;
+      if (
+        slotB.nextElementSibling !== lower.querySelector('[role=group]') ||
+        slotB.getBoundingClientRect().top < lower.getBoundingClientRect().top - 1 ||
+        upper.querySelector('[data-count-in]').parentElement.parentElement === slotB
+      )
+        throw Error('Wrong duet countdown row');
+      if (
+        upper.querySelector('[data-entry]').hidden !== (ms >= 1000 && ms < 2500) ||
+        !upper.querySelector('[data-count-in]').hidden ||
+        lower.querySelector('[data-count-in]').hidden !== ms >= 3000 ||
+        !lower.querySelector('[data-entry]').hidden
+      )
+        throw Error('Independent gap choice ' + ms);
+    }
+    staggered.dispose();
+    duet.voices.push({ id: 'c', label: 'C' });
+    duet.tracks.push(track('c', ['c'], [[1000, 2000, 'C']]));
+    try {
+      createRenderer(host, duet, 10000, () => 0);
+      throw Error('Missing voice limit');
+    } catch (error) {
+      if (!error.message.includes('at most two')) throw error;
+    }
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
@@ -240,6 +383,158 @@ try {
   assert.deepEqual(await listeners('document'), baseline);
   assert.deepEqual(await listeners('document.fonts'), fonts);
   assert.deepEqual(await listeners('releasedAudio'), []);
+  // Synthetic host DOM, original converted text and demo clicks. No network media.
+  await page.evaluate(
+    async ({ xml, mp3 }) => {
+      const { readPair, attachLyrics } = await import('/player/dist/host.js');
+      const lyrics = new File([xml], 'Test.song.kara.xml');
+      const bytes = Uint8Array.from(atob(mp3), (c) => c.charCodeAt(0));
+      const music = new File([bytes], 'Test.song.mp3', { type: 'audio/mpeg' });
+      for (const files of [
+        [],
+        [music],
+        [lyrics],
+        [lyrics, new File([], 'Other.mp3')],
+        [lyrics, music, music],
+      ]) {
+        try {
+          await readPair(files);
+          throw Error('Accepted invalid pair');
+        } catch (error) {
+          if (!error.message.includes('companion')) throw error;
+        }
+      }
+      for (const invalid of ['<broken>', new Uint8Array([255]), new Uint8Array(1048577)]) {
+        const rejected = await readPair([music, new File([invalid], lyrics.name)]).then(
+          () => false,
+          () => true,
+        );
+        if (!rejected) throw Error('Accepted invalid XML');
+      }
+      const first = await readPair([music, lyrics]);
+      const next = await readPair([
+        new File([xml.replace('Blue', 'Gold')], 'Next.kara.xml'),
+        new File([music], 'Next.mp3', { type: music.type }),
+      ]);
+      const audio = document.createElement('audio');
+      audio.id = 'audioPlayer';
+      document.body.append(audio);
+      const once = (event) =>
+        new Promise((resolve) => audio.addEventListener(event, resolve, { once: true }));
+      for (const pair of [first, next]) {
+        const start = pair === first ? 1.6 : 1.1;
+        audio.src = URL.createObjectURL(pair.mp3);
+        await once('loadedmetadata');
+        const binding = attachLyrics(host, pair.song, audio);
+        await audio.play();
+        audio.pause();
+        audio.currentTime = start;
+        await once('seeked');
+        if (host.querySelector('[aria-current]')?.textContent !== (start === 1.6 ? 'kite' : 'Gold '))
+          throw Error('Seek');
+        audio.currentTime = 0;
+        await once('seeked');
+        if (host.querySelector('[aria-current]')) throw Error('Restart');
+        await audio.play();
+        if (pair === first) {
+          audio.currentTime = audio.duration - 0.1;
+          await once('ended');
+          if (pending.size || host.querySelector('[aria-current]')) throw Error('End');
+          await audio.play();
+        }
+        binding.dispose();
+        if (audio.paused || !urls.has(audio.src) || host.childElementCount || pending.size)
+          throw Error('Ownership');
+        audio.pause();
+        URL.revokeObjectURL(audio.src);
+        audio.removeAttribute('src');
+        audio.load();
+      }
+    },
+    { xml, mp3 },
+  );
+  assert.deepEqual(await listeners('document.getElementById("audioPlayer")'), []);
+  if (process.env.KARAMEL_ROOT) {
+    const root = process.env.KARAMEL_ROOT;
+    const revision = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const video = execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=blue:s=64x64:d=2',
+      '-c:v',
+      'libvpx',
+      '-f',
+      'webm',
+      'pipe:1',
+    ]);
+    for (const file of [
+      'js/player.js',
+      'js/logger.js',
+      'js/byteStore.js',
+      'lib/cdgraphics/cdgraphics.esm.js',
+    ]) {
+      await page.route('https://karaxml.test/' + file, (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: readFileSync(join(root, 'Karamel.Web/wwwroot', file)),
+        }),
+      );
+    }
+    await page.evaluate(
+      async ({ mp3, video }) => {
+        const player = await import('/js/player.js');
+        const store = await import('/js/byteStore.js');
+        const canvas = document.createElement('canvas');
+        canvas.id = 'cdgCanvas';
+        const movie = document.createElement('video');
+        movie.id = 'videoPlayer';
+        document.body.append(canvas, movie);
+        const audio = document.getElementById('audioPlayer');
+        const decode = (data) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+        store.setBytes('mp3', decode(mp3));
+        // Empty CDG packets for a transport smoke test.
+        store.setBytes('cdg', new Uint8Array(24 * 300 * 3));
+        const events = [];
+        const callback = {
+          async invokeMethodAsync(name) {
+            events.push(name);
+          },
+        };
+        player.initializePlayerWithCallback(callback);
+        await audio.play();
+        player.pausePlayback();
+        audio.currentTime = 1;
+        if (!audio.paused || player.getPlaybackPosition() !== 1) throw Error('CDG seek');
+        player.restartPlayback();
+        await audio.play();
+        if (audio.currentTime >= 1) throw Error('CDG restart');
+        audio.dispatchEvent(new Event('ended'));
+        player.dispose();
+        store.clearByteStore();
+        const url = URL.createObjectURL(new Blob([decode(video)], { type: 'video/webm' }));
+        player.initializeVideoPlayer(url, callback);
+        await movie.play();
+        player.pausePlayback();
+        if (!movie.paused || !movie.videoWidth || !movie.classList.contains('is-visible'))
+          throw Error('Video');
+        movie.dispatchEvent(new Event('ended'));
+        player.dispose();
+        URL.revokeObjectURL(url);
+        if (
+          events.join() !== 'OnSongEnded,OnSongEnded' ||
+          movie.classList.contains('is-visible') ||
+          urls.size ||
+          pending.size
+        )
+          throw Error('Host cleanup');
+      },
+      { mp3, video: video.toString('base64') },
+    );
+    console.log('Karamel-Web transport passed', revision);
+  }
   assert.deepEqual(errors, []);
   console.log('CLI to DOM, layout invalidation and three local MP3 lifecycles passed.');
 } finally {
