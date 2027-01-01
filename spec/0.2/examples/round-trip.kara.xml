@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<song xmlns="https://github.com/akrostichon/KaraXML" version="0.2" lyricFlow="paged" maxLines="6">
+  <voices>
+    <voice id="a" label="Upper"/>
+    <voice id="b" label="Lower"/>
+  </voices>
+  <tracks>
+    <track id="solo" voices="a">
+      <line><syllable start="8000">Blue </syllable><syllable start="11000" end="12000">gate</syllable></line>
+    </track>
+    <track id="both" voices="a b">
+      <line><syllable start="20000" end="23000">Open</syllable></line>
+      <line><syllable start="24000">Home</syllable></line>
+    </track>
+  </tracks>
+  <events>
+    <clearScreen at="10000" revealAt="19000"/>
+    <clearScreen at="24000"/>
+  </events>
+</song>

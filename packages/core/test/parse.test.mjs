@@ -43,3 +43,26 @@ test('Node decoding opens no client sockets', () => {
     sockets.unsubscribe(observe);
   }
 });
+
+test('song defaults use participating voices and retain authored preferences', () => {
+  const xml = (name) => cases.find((sample) => sample.name === name).xml;
+  const solo = xml('examples/line').replace('</voices>', '<voice id="unused" label="Extra"/></voices>');
+  assert.equal(parse(solo).value.effectiveLyricFlow, 'scrolling');
+  for (const mode of ['scrolling', 'paged']) {
+    const song = parse(solo.replace('0.1"', '0.2" lyricFlow="' + mode + '"')).value;
+    assert.equal(song.lyricFlow, mode);
+    assert.equal(song.effectiveLyricFlow, mode);
+    assert.deepEqual(song.warnings, []);
+  }
+  assert.equal(parse(xml('examples/shared')).value.effectiveLyricFlow, 'paged');
+  const duet = parse(xml('duet warning')).value;
+  assert.equal(duet.lyricFlow, 'scrolling');
+  assert.equal(duet.effectiveLyricFlow, 'paged');
+  assert.deepEqual(duet.warnings, [
+    { stage: 'semantic', code: 'SCROLLING_CONFLICT', path: '/song/@lyricFlow' },
+  ]);
+  const example = parse(xml('editor example')).value;
+  assert.equal(example.maxLines, 6);
+  assert.deepEqual(example.events, [{ at: 10000, revealAt: 19000 }, { at: 24000 }]);
+  assert.equal(example.tracks[1].lines[1].spans[0].explicitEnd, false);
+});

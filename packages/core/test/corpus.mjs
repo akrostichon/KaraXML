@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const base = new URL('../../../fixtures/0.1/', import.meta.url);
 const expected = JSON.parse(readFileSync(new URL('expected.json', base), 'utf8'));
+// 0.2 was deliberately unknown to the frozen 0.1 schema. It is now readable.
 export const cases = [];
 for (const stage of ['valid', 'structural', 'semantic']) {
   for (const [name, value] of Object.entries(expected[stage])) {
@@ -11,7 +12,12 @@ for (const stage of ['valid', 'structural', 'semantic']) {
       name,
       xml,
       duration: expected.durationMs,
-      expected: stage === 'valid' ? value : [stage, ...value],
+      expected:
+        name === 'invalid/unknown-version'
+          ? expected.valid['examples/line']
+          : stage === 'valid'
+            ? value
+            : [stage, ...value],
     });
   }
 }
@@ -136,3 +142,101 @@ export function summarize(result) {
     ),
   );
 }
+
+// Original mutations of the repository's synthetic solo and duet.
+const modern = line.replace('0.1', '0.2');
+const first = '/song/events/clearScreen[1]';
+const second = '/song/events/clearScreen[2]';
+const events = (body) => modern.replace('</song>', '<events>' + body + '</events></song>');
+const clear = (attrs) => '<clearScreen ' + attrs + '/>';
+const solo = cases.find((c) => c.name === 'examples/line');
+const duet = cases.find((c) => c.name === 'examples/shared');
+const conflict = duet.xml.replace('0.1"', '0.2" lyricFlow="scrolling" maxLines="2"');
+cases.push({ ...duet, name: 'duet warning', xml: conflict });
+cases.push({ ...solo, name: 'onset tie', xml: events(clear('at="1000" revealAt="1000"')) });
+reject('minor version', line.replace('0.1', '0.3'), 'UNSUPPORTED_VERSION', '/song/@version', 'structural');
+reject(
+  'old events',
+  events(clear('at="0"')).replace('0.2', '0.1'),
+  'UNKNOWN_ELEMENT',
+  '/song/events',
+  'structural',
+);
+reject(
+  'mode',
+  modern.replace('0.2"', '0.2" lyricFlow="slide"'),
+  'INVALID_LYRIC_FLOW',
+  '/song/@lyricFlow',
+  'structural',
+);
+reject(
+  'row budget',
+  conflict.replace('maxLines="2"', 'maxLines="1"'),
+  'INVALID_MAX_LINES',
+  '/song/@maxLines',
+  'semantic',
+);
+reject('unknown event', events('<flash/>'), 'UNKNOWN_ELEMENT', '/song/events/flash[1]', 'structural');
+reject('negative', events(clear('at="-1"')), 'INVALID_TIME', first + '/@at', 'structural');
+reject('unsafe', events(clear('at="9007199254740992"')), 'UNSAFE_TIME', first + '/@at', 'semantic');
+reject('outside', events(clear('at="4000"')), 'INVALID_INTERVAL', first, 'semantic', 4000);
+reject('duplicate', events(clear('at="1"') + clear('at="01"')), 'DUPLICATE_CLEAR', second, 'semantic');
+reject('order', events(clear('at="2"') + clear('at="1"')), 'INVALID_ORDER', second, 'semantic');
+reject(
+  'collision',
+  events(clear('at="1" revealAt="3"') + clear('at="3"')),
+  'INVALID_REVEAL',
+  first + '/@revealAt',
+  'semantic',
+);
+for (const attrs of ['at="2" revealAt="1"', 'at="2" revealAt="1001"', 'at="1001" revealAt="1001"']) {
+  reject(attrs, events(clear(attrs)), 'INVALID_REVEAL', first + '/@revealAt', 'semantic');
+}
+cases.push({
+  name: 'editor example',
+  xml: readFileSync(new URL('../../../spec/0.2/examples/round-trip.kara.xml', import.meta.url), 'utf8'),
+  expected: [
+    ['solo', 'a', 'Blue ', 8000, 11000],
+    ['solo', 'a', 'gate', 11000, 12000],
+    ['both', 'a b', 'Open', 20000, 23000],
+    ['both', 'a b', 'Home', 24000, null],
+  ],
+});
+reject(
+  'legacy flow',
+  line.replace('0.1"', '0.1" lyricFlow="paged"'),
+  'UNKNOWN_ATTRIBUTE',
+  '/song/@lyricFlow',
+  'structural',
+);
+reject('empty events', events(''), 'MISSING_CHILD', '/song/events', 'structural');
+reject(
+  'fractional budget',
+  modern.replace('0.2"', '0.2" maxLines="1.5"'),
+  'INVALID_MAX_LINES',
+  '/song/@maxLines',
+  'structural',
+);
+reject(
+  'unsafe reveal',
+  events(clear('at="1" revealAt="9007199254740992"')),
+  'UNSAFE_TIME',
+  first + '/@revealAt',
+  'semantic',
+);
+reject(
+  'fractional reveal',
+  events(clear('at="1" revealAt="1.5"')),
+  'INVALID_TIME',
+  first + '/@revealAt',
+  'structural',
+);
+reject(
+  '0.2 voice conflict',
+  conflict.replace(' end="2000"', ''),
+  'OVERLAP',
+  '/song/tracks/track[2]/line[1]/syllable[1]',
+  'semantic',
+  8000,
+);
+cases.push({ ...solo, name: 'clear in outro', xml: events(clear('at="3500"')), duration: 4000 });
