@@ -58,6 +58,55 @@ try {
     const { createRenderer } = await import('/renderer/dist/index.js');
     window.view = createRenderer(host, song, 10000, () => 1500);
   }, xml);
+  for (const width of [1280, 1920, 3840]) {
+    await page.evaluate((width) => {
+      host.style.width = width + 'px';
+      host.style.height = (width * 9) / 16 + 'px';
+      document.fonts.dispatchEvent(new Event('loadingdone'));
+      for (const ms of [999, 1000, 1250, 1500, 2000, 4000, 9999, 10000, 1000]) {
+        view.renderAt(ms);
+        const cue = host.querySelector('[aria-current]');
+        const first = host.querySelector('[role=group] span');
+        const fill = (node) => node.style.getPropertyValue('--progress');
+        if (fill(first) !== (ms < 1000 ? '' : ms === 1000 ? '0%' : ms === 1250 ? '50%' : '100%'))
+          throw Error('Wrong fill after seek ' + ms);
+        if (cue) {
+          if (getComputedStyle(cue).backgroundClip !== 'text') throw Error('Missing text fill');
+          const rects = Array.from(cue.getClientRects());
+          const target = ms === 9999 ? rects.at(-1) : rects[0];
+          const bounds = host.getBoundingClientRect();
+          if (target.top < bounds.top || target.bottom > bounds.bottom) throw Error('Scroll ' + ms);
+        }
+      }
+    }, width);
+  }
+  // Wait for the renderer to refresh its 4K geometry before checking overflow.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const observer = new ResizeObserver(() => {
+          observer.disconnect();
+          requestAnimationFrame(() => resolve());
+        });
+        observer.observe(host);
+        host.style.width = '320px';
+        host.style.height = '180px';
+      }),
+  );
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    assert.equal(
+      await page.evaluate(() => {
+        const position = (ms) => {
+          view.renderAt(ms);
+          return host.querySelector('[aria-current]').style.getPropertyValue('--progress');
+        };
+        return position(1000) === position(1250);
+      }),
+      reduced,
+    );
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const frames = await page.evaluate(() =>
     [999, 1000, 1001, 1499, 1500, 2000, 4000, 1000].map((ms) => {
       view.renderAt(ms);
@@ -78,9 +127,9 @@ try {
   assert.equal(await page.evaluate(() => host.firstChild.scrollWidth <= host.clientWidth), true);
   await page.evaluate(() => {
     window.reads = 0;
-    const get = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetTop').get;
-    Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
-      get() {
+    const get = Object.getOwnPropertyDescriptor(Element.prototype, 'getClientRects').value;
+    Object.defineProperty(Element.prototype, 'getClientRects', {
+      value() {
         reads++;
         return get.call(this);
       },
@@ -95,7 +144,7 @@ try {
     host.style.width = '160px';
   });
   await page.waitForFunction(() => reads > 0);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     reads = 0;
     document.fonts.dispatchEvent(new Event('loadingdone'));
     if (!reads) throw Error('Font change ignored');
@@ -104,6 +153,23 @@ try {
     document.fonts.dispatchEvent(new Event('loadingdone'));
     if (reads) throw Error('Disposed renderer measured layout');
 
+    const styled = structuredClone(song);
+    styled.styles = [{ id: 'a', color: '#abcdef', font: 'serif', align: 'end' }];
+    styled.tracks[0].style = 'a';
+    const { createRenderer } = await import('/renderer/dist/index.js');
+    const custom = createRenderer(host, styled, 10000, () => 1000, {
+      host: { font: 'monospace', align: 'center', color: 'url(https://invalid.test)' },
+      user: { align: 'start', marker: 'none', font: 'inherit' },
+    });
+    const row = host.querySelector('[role=group]');
+    if (
+      row.style.color !== 'rgb(171, 205, 239)' ||
+      row.style.fontFamily !== 'monospace' ||
+      row.style.textAlign !== 'start' ||
+      row.firstChild.style.backgroundImage
+    )
+      throw Error('Style precedence');
+    custom.dispose();
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
@@ -140,11 +206,12 @@ try {
     const current = () => host.querySelector('[aria-current]')?.textContent;
     const results = [];
     for (const rate of [0.75, 1, 1.25]) {
-      const player = api.createPlayer(host, song, blob);
+      const player = api.createPlayer(host, song, blob, { user: { marker: 'highlight' } });
       const { audio } = player;
       await once(audio, 'loadedmetadata');
       audio.currentTime = 1.6;
       await once(audio, 'seeked');
+      if (!host.querySelector('[aria-current]').style.backgroundColor) throw Error('Player override');
       results.push(current());
       if (rate !== audio.playbackRate) {
         audio.playbackRate = rate;

@@ -10,7 +10,7 @@ Start with DOM text and CSS or SVG markers. Measure visible lines after fonts lo
 
 ## Solo and rests
 
-Highlight the current span. For a basic LRC line this means the entire line. Anchor the marker to measured text. Compute movement and scrolling from absolute time. After a seek snap to the correct position. With reduced motion keep a static active indicator and suppress bouncing.
+Highlight the current span. For a basic LRC line this means the entire line. Fill text progressively in reading direction and retain the fill on completed spans. A line-only interval gives an approximate sweep without inferred word times. Compute movement and scrolling from absolute time. After a seek snap to the correct position. With reduced motion keep a static active indicator without a sweep.
 
 For each voice, merge touching or overlapping occupied intervals across its tracks. Find the gap from the previous end or media start to the next start. With no upcoming cue there is no count-in. Start with a configurable minimum gap of 3000 ms and a lead-in of 3000 ms. For an eligible gap show a shrinking bar from max(gap start, next start minus lead-in) until the next onset. Allow disabling it. These are prototype defaults, not XML requirements.
 
