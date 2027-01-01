@@ -15,4 +15,11 @@ export function companionMp3Name(filename: string): string | undefined {
 
 export { validate } from './validate.ts';
 export type { Diagnostic, Result, Song, Span, XmlElement } from './model.ts';
-export { createTimeline, type Cue, type Gap } from './timeline.ts';
+export {
+  usesCountdown,
+  countInRemaining,
+  createTimeline,
+  type CountInOptions,
+  type Cue,
+  type Gap,
+} from './timeline.ts';
