@@ -6,3 +6,9 @@ package-lock.json
 **/*.xsd
 spec/*/examples/
 /coverage.md
+
+# Preserve vendored Matt Pocock agent metadata byte for byte.
+.agents/skills/grill-me/agents/openai.yaml
+.agents/skills/grilling/agents/openai.yaml
+.agents/skills/retro/agents/openai.yaml
+.agents/skills/writing-for-agents/agents/openai.yaml
