@@ -26,3 +26,4 @@ A single npm workspace lets schema, fixtures and reference code change together.
 
 - [006 — One active cue per voice](006-voice-overlap.md)
 - [007 — KaraXML draft namespace](007-namespace.md)
+- [008 — Lyric flow, independent pages and global clears](008-lyric-flow.md)
