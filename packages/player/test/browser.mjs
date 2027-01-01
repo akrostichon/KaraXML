@@ -174,6 +174,65 @@ try {
     )
       throw Error('Style precedence');
     custom.dispose();
+    const rest = createRenderer(host, song, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
+    const bar = host.querySelector('[data-count-in]');
+    if (bar.hidden || bar.style.transform !== 'scaleX(0.5)') throw Error('Half rest');
+    const entry = host.querySelector('[data-entry]');
+    for (const ms of [2000, 2499, 2500, 3500, 3999, 3000]) {
+      rest.renderAt(ms);
+      if (
+        bar.hidden ||
+        !entry.hidden ||
+        Math.abs(parseFloat(bar.style.transform.slice(7)) - (4000 - ms) / 2000) > 0.00001
+      )
+        throw Error('Long gap must count down to onset ' + ms);
+    }
+    if (bar.parentElement.offsetWidth > parseFloat(getComputedStyle(bar).fontSize) * 7.6)
+      throw Error('Rail too wide');
+    const targetLine = host.querySelectorAll('[role=group]')[1];
+    const slot = bar.parentElement.parentElement;
+    const rect = slot.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(targetLine).lineHeight);
+    const lineTop = targetLine.getBoundingClientRect().top;
+    if (
+      slot.nextElementSibling !== targetLine ||
+      Math.abs(rect.height - lineHeight) > 1 ||
+      Math.abs(rect.bottom - lineTop) > 1 ||
+      rect.top < host.getBoundingClientRect().top - 1
+    )
+      throw Error('Countdown must occupy one line above the upcoming lyrics');
+    rest.renderAt(3999);
+    if (Math.abs(targetLine.getBoundingClientRect().top - lineTop) > 1) throw Error('Countdown moved lyrics');
+    rest.renderAt(100);
+    const before = entry.getBoundingClientRect().left;
+    rest.renderAt(900);
+    if (entry.hidden || !bar.hidden || entry.getBoundingClientRect().left <= before)
+      throw Error('No short approach');
+    rest.renderAt(1500);
+    if (!entry.hidden) throw Error('Continuous cue');
+    rest.renderAt(500);
+    if (entry.hidden || !bar.hidden) throw Error('Short intro');
+    rest.renderAt(4000);
+    if (!bar.hidden || !entry.hidden) throw Error('Late indicator');
+    rest.dispose();
+    for (const length of [2999, 3000, 3001]) {
+      const fixture = structuredClone(song);
+      fixture.tracks[0].lines.splice(0, 1);
+      const intro = fixture.tracks[0].lines[0].spans[0];
+      intro.start = length;
+      const check = createRenderer(host, fixture, 10000, () => length - 1, { countIn: { leadMs: 500 } });
+      for (const ms of [length - 1, length - 1000, length - 500, length]) {
+        check.renderAt(ms);
+        const showEntry = length < 3000 && ms < length;
+        const showBar = length >= 3000 && ms >= length - 500 && ms < length;
+        if (
+          host.querySelector('[data-entry]').hidden === showEntry ||
+          host.querySelector('[data-count-in]').hidden === showBar
+        )
+          throw Error('Gap class ' + length + ' at ' + ms);
+      }
+      check.dispose();
+    }
     window.urls = new Set();
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);

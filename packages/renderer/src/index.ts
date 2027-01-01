@@ -1,6 +1,14 @@
-import { createTimeline, type Song } from '../../core/dist/index.js';
+import {
+  usesCountdown,
+  countInRemaining,
+  createTimeline,
+  type CountInOptions,
+  type Song,
+} from '../../core/dist/index.js';
 
 export type { Song };
+
+const approachMs = 1500;
 
 export interface Preferences {
   color?: string;
@@ -9,6 +17,7 @@ export interface Preferences {
   marker?: 'underline' | 'highlight' | 'none';
 }
 export interface RendererOptions {
+  countIn?: CountInOptions;
   host?: Preferences;
   user?: Preferences;
 }
@@ -42,7 +51,25 @@ export function createRenderer(
   viewport.setAttribute('role', 'region');
   viewport.setAttribute('aria-label', 'Lyrics');
   const content = document.createElement('div');
-  content.style.cssText = 'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding-block:.5em';
+  content.style.cssText =
+    'position:relative;font-size:clamp(16px,min(5cqw,8cqh),120px);padding:.5em min(2em,12cqw)';
+  const slots = new Map<HTMLElement, HTMLElement>();
+  const rail = document.createElement('div');
+  rail.style.cssText =
+    'width:min(7.5em,64cqw);margin:auto;height:clamp(5px,.25em,14px);background:#8886;border-radius:1em;overflow:hidden';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'height:100%;transform-origin:left;border-radius:inherit';
+  const entry = document.createElement('div');
+  entry.dataset.entry = '';
+  entry.style.cssText =
+    'position:absolute;pointer-events:none;width:.65em;height:.82em;top:0;left:0;background:linear-gradient(to right,transparent,currentColor);border-radius:.08em';
+  entry.setAttribute('aria-hidden', 'true');
+  bar.style.backgroundColor = entry.style.color = '#36d6ff';
+  bar.dataset.countIn = '';
+  rail.setAttribute('aria-hidden', 'true');
+  rail.append(bar);
+
+  content.append(entry, rail);
   viewport.append(content);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active)');
@@ -72,9 +99,23 @@ export function createRenderer(
       if (style.marker !== 'none') ordered.push({ start: span.start, node });
       row.append(node);
     }
+    // Reserve the line before measuring. The rail can disappear without shifting lyrics.
+    if (
+      options.countIn !== false &&
+      line.spans.some((span) =>
+        timeline.countInsAt(span.start - 1, options.countIn).some((b) => track.voices.includes(b.voiceId)),
+      )
+    ) {
+      const slot = document.createElement('div');
+      slot.style.cssText = 'height:1lh;display:flex;align-items:center;pointer-events:none';
+      slot.setAttribute('aria-hidden', 'true');
+      slots.set(row, slot);
+      content.append(slot);
+    }
     content.append(row);
   }
 
+  const anchors = new Map<HTMLSpanElement, { x: number; y: number; rtl: boolean; room: number }>();
   let disposed = false;
   let sample = clock();
   let active: HTMLSpanElement[] = [];
@@ -127,6 +168,32 @@ export function createRenderer(
     active = next;
     const target = active[0] ?? nodes.get(state.upcoming[0]?.path ?? '');
     const cue = state.active[0];
+    const gap = state.gaps[0];
+    const anchor = target && anchors.get(target);
+    const remaining = gap && target && !cue ? countInRemaining(gap, ms, options.countIn) : 0;
+    rail.hidden = bar.hidden = remaining === 0;
+    bar.style.transform = 'scaleX(' + (motion.matches && remaining ? 1 : remaining) + ')';
+    if (remaining && target) {
+      const slot = slots.get(target.parentElement!);
+      if (slot && rail.parentElement !== slot) slot.append(rail);
+    }
+    entry.hidden = true;
+    if (
+      !cue &&
+      anchor &&
+      gap &&
+      options.countIn !== false &&
+      !usesCountdown(gap, options.countIn) &&
+      gap.end - ms <= approachMs
+    ) {
+      const seconds = motion.matches ? 0 : (gap.end - ms) / 1000;
+      const travel = Math.min(seconds * 0.8, Math.max(0, anchor.room - 0.8));
+      const distance = anchor.rtl ? 0.1 + travel : -0.75 - travel;
+      const x = `calc(${anchor.x}px + ${distance}em)`;
+      const y = `calc(${anchor.y}px - ${anchor.room < 0.8 ? 1.2 : 0.41}em)`;
+      entry.style.transform = `translate(${x},${y}) scaleX(${anchor.rtl ? -1 : 1})`;
+      entry.hidden = false;
+    }
     const parts = target && positions.get(target);
     const progress = cue ? (ms - cue.start) / (cue.end - cue.start) : 0;
     const point = parts?.find((part) => progress < part.end) ?? parts?.at(-1);
@@ -140,10 +207,31 @@ export function createRenderer(
   let lastTop: number | undefined;
   function measure() {
     if (disposed) return;
+    const lineHeight = parseFloat(getComputedStyle(content).lineHeight);
     const inset = viewport.clientHeight / 3;
     const origin = content.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(content).fontSize);
+    rail.style.fontSize = em + 'px';
+    anchors.clear();
     for (const node of nodes.values()) {
       const rects = Array.from(node.getClientRects());
+      const first = rects[0];
+      if (
+        first &&
+        node === node.parentElement!.firstElementChild &&
+        node.parentElement!.dataset.indicator !== 'none'
+      ) {
+        const rtl = getComputedStyle(node).direction === 'rtl';
+        const x = (rtl ? first.right : first.left) - origin.left;
+        const room = (rtl ? origin.width - x : x) / em;
+        anchors.set(node, {
+          x: Math.min(origin.width - em, Math.max(em, x)),
+          y: first.top - origin.top + first.height / 2,
+          rtl,
+          room,
+        });
+      }
+      const reserved = slots.has(node.parentElement!);
       const width = rects.reduce((sum, rect) => sum + rect.width, 0);
       let offset = 0;
       node.style.setProperty(
@@ -154,7 +242,15 @@ export function createRenderer(
         node,
         rects.map((rect) => {
           offset += rect.width;
-          return { end: width ? offset / width : 1, top: Math.max(0, rect.top - origin.top - inset) };
+          return {
+            end: width ? offset / width : 1,
+            top: Math.max(
+              0,
+              rect.top -
+                origin.top -
+                (reserved ? Math.max(inset, lineHeight + (lineHeight - rect.height) / 2) : inset),
+            ),
+          };
         }),
       );
     }

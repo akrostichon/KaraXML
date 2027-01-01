@@ -54,3 +54,16 @@ single underline for accessibility.
 Run `npm run check` then `CHROME_BIN=/usr/bin/chromium npm run test:browser`
 on Debian. The integration test converts original synthetic LRC via the
 compiled CLI and uses the existing demo MP3 in Chromium.
+
+## Count-ins
+
+A gap of at least three seconds gets only a countdown, draining to the
+vocal onset over its last three seconds. Its centered row above the lyrics
+limits the rail to 7.5 em or 64% of the lane. Shorter gaps before a line
+get only a gradient approaching the first word for up to 1.5 seconds.
+The full gap determines the choice, even after seeking. Touching lines
+and the outro get neither. Reduced motion keeps the indicator static.
+Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 4000,
+leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
+boundary. An omitted end extends to the next onset or media end, so mark
+rests explicitly. Timestamps alone cannot reveal an unmarked rest.
