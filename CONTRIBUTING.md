@@ -75,6 +75,21 @@ projects for promise and unsafe operation checks, adding memory and startup cost
 Keep its supported compiler and ESLint versions aligned. Review formatting changes
 when updating Prettier. These tools are development dependencies only.
 
+### Windows line endings
+
+Prettier follows each file's line endings. Git keeps the CLI launcher
+on LF because npm can rewrite just its first line during installation.
+If an existing checkout reports a formatting error for that file after
+updating, run the following in PowerShell from the repository root
+with Node 24 and dependencies installed via `npm ci`.
+
+1. Run `git diff --ignore-space-at-eol -- packages/cli/bin/karaxml.js`.
+   Expect no content changes. Review any edits before proceeding.
+2. Run `npm exec -- prettier --end-of-line lf --write packages/cli/bin/karaxml.js`.
+   Expect only the launcher to be processed.
+3. Run `npm run check`. Require a zero exit and a completed build before
+   serving the demo. A failed check can leave an older player in `dist`.
+
 ## Coverage and updates
 
 After `npm ci`, run `npm run test:coverage` on Node 24. See the native file report
