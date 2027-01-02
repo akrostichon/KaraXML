@@ -2,13 +2,12 @@
 
 ## Status and date
 
-Selected for #65 on 2027-01-02. Windows comparison pending before acceptance.
+Selected for #65 on 2027-01-02. The product owner approved a technical comparison with runtime testing limited to Electron.
 
 ## Context and constraints
 
-#18 needs local playback on Windows without a server. #65 compares the same
-[MP3 and browser UI](../../apps/editor/README.md) across two shells. The
-probe displays media time only. Lyric rendering, transport calibration, project
+#18 needs local playback on Windows without a server. #65 compares deployment and maintenance costs across two shells. The
+[Electron probe](../../apps/editor/README.md) displays media time only. Lyric rendering, transport calibration, project
 recovery (#68) and syntax or timing changes (#64, #79) are outside this decision.
 
 ## Options considered
@@ -42,11 +41,16 @@ MP3, advancing past 500 ms and seeking paused to 2000 ms within 1 ms.
 The headless test used a disabled OS sandbox and no audio device. This
 demonstrates media progression only. Tauri CLI 2.13.1 staged the same assets
 outside the repository but stopped at missing Cargo. Linux WebKit would not
-qualify Windows WebView2. No comparative latency or audible result is claimed.
+qualify Windows WebView2. Tauri playback was not tested.
+
+The product owner reported successful offline Electron use on Windows and
+probe readings of 538 ms and 507 ms across two launches. Both exceed the
+500 ms playback progress threshold. They do not measure launch or audio
+latency. With the selected host working offline, a second Windows toolchain
+would add setup cost without resolving a remaining deployment requirement.
 
 ## Compatibility, maintenance and reversal cost
 
-Run the offline comparison on Windows before acceptance and repeat the Electron
-probe after engine updates. Revisit if WebView2 is guaranteed on target machines,
+Repeat the Windows Electron probe after engine updates. Revisit if WebView2 is guaranteed on target machines,
 distribution size dominates or playback differs. Switching replaces the shell
 and its security tests while keeping the browser module. No format migration.
