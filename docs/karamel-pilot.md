@@ -13,14 +13,15 @@ For a single local selection use the following calls in the host lifecycle.
 import { readPair, attachLyrics } from '/packages/player/dist/host.js';
 
 // During selection, before replacing the current song
-const { song, mp3 } = await readPair(Array.from(input.files));
+const { song, mp3, metadata } = await readPair(Array.from(input.files));
 // Host loads mp3 via a local object URL into #audioPlayer.
 // After loadedmetadata for this selection, before playback
-const binding = attachLyrics(lyricsPanel, song, audioElement);
+const binding = attachLyrics(lyricsPanel, song, audioElement, { metadata });
 // On replacement, error or disposal, before releasing host media
 binding.dispose();
 ```
 
+- Forward the local ID3 metadata for the [opening screen](../packages/player/README.md#opening-screen). The pinned host predates this option.
 - Require one exact same-stem pair, including earlier dots. Report failures
   locally via textContent. No remote lookup, upload or playlist metadata
   containing lyrics. Reject XML above 1 MiB before decoding.

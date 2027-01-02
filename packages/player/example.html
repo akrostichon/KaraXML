@@ -9,6 +9,8 @@
   </style>
   <label>Local KaraXML <input disabled type="file" accept=".xml" /></label>
   <button type="button">Dispose</button>
+  <label><input id="titles" type="checkbox" checked /> Title screen on next load</label>
+  <button id="sample" disabled>Load opening sample</button>
   <main></main>
   <script type="module">
     import { parse } from '../core/dist/browser.js';
@@ -23,6 +25,23 @@
       input.value = '';
     };
     const clicks = await (await fetch('../../apps/demo/clicks.mp3')).blob();
+    const settings = () => ({ titleScreen: document.querySelector('#titles').checked });
+    const sample = document.querySelector('#sample');
+    sample.disabled = false;
+    sample.onclick = () => {
+      player?.dispose();
+      input.value = '';
+      host.replaceChildren();
+      // Original CC0 example by KaraXML contributors. Replace the bundled
+      // click fixture's 44-byte encoder tag with two short ID3v2.4 frames.
+      const frame = (id, value) => new Blob([id, new Uint8Array([0,0,0,value.length+1,0,0,3]), value]);
+      const tags = new Blob([frame('TIT2', 'River Lights'), frame('TPE1', 'Blue Sky')]);
+      const mp3 = new Blob(['ID3', new Uint8Array([4,0,0,0,0,0,tags.size]), tags, clicks.slice(44)], { type: 'audio/mpeg' });
+      const song = parse(`<song xmlns="https://github.com/akrostichon/KaraXML" version="0.2">
+        <voices><voice id="a" label="Solo"/></voices>
+        <tracks><track id="t" voices="a"><line><syllable start="8000" end="9000">Eight</syllable></line></track></tracks></song>`);
+      player = createPlayer(host, song.value, mp3, settings());
+    };
     input.disabled = false;
     input.onchange = async () => {
       const file = input.files[0];
@@ -35,7 +54,7 @@
       }
       const result = parse(await file.text());
       if (input.files[0] !== file) return;
-      if (result.ok) player = createPlayer(host, result.value, clicks);
+      if (result.ok) player = createPlayer(host, result.value, clicks, settings());
       else host.textContent = result.error.code + ' ' + result.error.path;
     };
   </script>

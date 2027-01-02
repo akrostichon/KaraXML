@@ -18,6 +18,10 @@ Keep #18 as discovery until the pilot provides feedback. Prioritize a reversible
 
 ### Editor validation proposal (#18)
 
+When an MP3 is available, report missing ID3 title or artist and explain
+when neither is readable or the intro is too short for the opening screen.
+These are playback hints only. Keep the document valid and editable.
+
 Reuse the reader for structural and timing errors. Surface warnings such as
 `SCROLLING_CONFLICT` at the authored attribute, show the effective paged
 duet and offer an explicit correction. Preserve author intent on save.
@@ -47,11 +51,9 @@ and fall back to the built-in icon if loading fails. Revoke temporary URLs
 on replacement and disposal. A standalone player without branding can
 show text alone. Never accept a logo override from a song or archive.
 
-Provide metadata and branding through optional player settings for both
-standalone and host playback. Keep settings storage, file selection and
-icon artwork in the host. Render text as text. Use media time, including
-seek and restart. Shorten or skip the card before the first lyric preview
-or entry signal. Preserve the full countdown, scroll trajectory and audio
-timing. For songs without enough room, consider a pre-play card while
-paused. Test both flows, immediate starts, missing fields, replacement,
-reduced motion and offline use. Review the host artwork separately.
+Use local ID3 text and optional host branding as described in the
+[player contract](../packages/player/README.md#opening-screen).
+During playback the opening covers both lyric flows while layout and
+audio advance normally. Reserve the final five seconds before the first
+entry or the configured lead if longer. The host owns the global switch,
+default artwork and persistent overrides. Review its artwork separately.
