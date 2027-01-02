@@ -24,6 +24,8 @@ can turn safely. For a line taller than the budget, follow its measured
 fragments in reading order. An authored clear hides both lanes, including
 previews and indicators, until the timeline's reveal.
 
+See [review lyric flow](playbooks/review-flow.md) for a reproducible comparison.
+
 ## Solo and rests
 
 Highlight the current span. For a basic LRC line this means the entire line. Fill text progressively in reading direction and retain the fill on completed spans. A line-only interval gives an approximate sweep without inferred word times. Compute movement and scrolling from absolute time. After a seek snap to the correct position. With reduced motion keep a static active indicator without a sweep.
