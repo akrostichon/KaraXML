@@ -14,6 +14,8 @@ interface Rule {
 
 const rules: Record<string, Rule> = {
   song: { required: ['version'], children: ['styles', 'voices', 'tracks'] },
+  events: { required: [], children: ['clearScreen'] },
+  clearScreen: { required: ['at'], optional: ['revealAt'], children: [] },
   styles: { required: [], children: ['style'] },
   style: { required: ['id'], optional: ['color', 'font', 'align', 'marker'], children: [] },
   voices: { required: [], children: ['voice'] },
@@ -29,6 +31,8 @@ const patterns: Record<string, RegExp> = {
   id,
   style: id,
   label: visible,
+  at: /^[0-9]+$/,
+  revealAt: /^[0-9]+$/,
   start: /^[0-9]+$/,
   end: /^[0-9]+$/,
   color: /^#[0-9a-fA-F]{6}$/,
@@ -54,28 +58,37 @@ type Paths = Map<XmlElement, string>;
 function structure(node: XmlElement, path: string, paths: Paths) {
   paths.set(node, path);
   const { name, attributes, children } = node;
-  const rule = rules[name]!;
+  const rule: Rule =
+    name === 'song' && attributes.version === '0.2'
+      ? {
+          required: ['version'],
+          optional: ['lyricFlow', 'maxLines'],
+          children: ['styles', 'voices', 'tracks', 'events'],
+        }
+      : rules[name]!;
   if (node.namespace !== namespace) fail('structural', 'UNKNOWN_NAMESPACE', path);
   for (const key of rule.required) {
     if (!Object.hasOwn(attributes, key))
       fail('structural', 'MISSING_' + key.toUpperCase(), path + '/@' + key);
   }
-  if (name === 'song' && attributes.version !== '0.1')
+  if (name === 'song' && attributes.version !== '0.1' && attributes.version !== '0.2')
     fail('structural', 'UNSUPPORTED_VERSION', '/song/@version');
   for (const [key, value] of Object.entries(attributes)) {
     const at = path + '/@' + key;
     if (!rule.required.includes(key) && !rule.optional?.includes(key))
       fail('structural', 'UNKNOWN_ATTRIBUTE', at);
+    if (key === 'lyricFlow' && value !== 'scrolling' && value !== 'paged')
+      fail('structural', 'INVALID_LYRIC_FLOW', at);
+    if (key === 'maxLines' && !/^[0-9]+$/.test(value)) fail('structural', 'INVALID_MAX_LINES', at);
     if (key === 'voices') {
       const ids = tokens(value);
       if (!ids.length || ids.some((v) => !id.test(v))) fail('structural', 'INVALID_VOICES', at);
     } else if (patterns[key] && !patterns[key].test(value)) {
-      const code =
-        key === 'start' || key === 'end'
-          ? 'INVALID_TIME'
-          : name === 'style' && key !== 'id'
-            ? 'INVALID_STYLE'
-            : 'INVALID_' + key.toUpperCase();
+      const code = ['start', 'end', 'at', 'revealAt'].includes(key)
+        ? 'INVALID_TIME'
+        : name === 'style' && key !== 'id'
+          ? 'INVALID_STYLE'
+          : 'INVALID_' + key.toUpperCase();
       fail('structural', code, at);
     }
   }
@@ -90,8 +103,7 @@ function structure(node: XmlElement, path: string, paths: Paths) {
   }
   if (name === 'song') {
     const order = children.map((c) => c.name).join(' ');
-    if (order !== 'voices tracks' && order !== 'styles voices tracks')
-      fail('structural', 'INVALID_ORDER', path);
+    if (!/^(styles )?voices tracks( events)?$/.test(order)) fail('structural', 'INVALID_ORDER', path);
   }
   if (rule.children.length && !children.length) fail('structural', 'MISSING_CHILD', path);
   if (name === 'syllable') {
@@ -147,10 +159,19 @@ function normalize(root: XmlElement, paths: Paths, duration?: number): Song {
     ids.set(key, node.name);
   }
 
-  const song: Song = { version: '0.1', styles: [], voices: [], tracks: [] };
+  const song: Song = {
+    version: root.attributes.version === '0.2' ? '0.2' : '0.1',
+    effectiveLyricFlow: 'scrolling',
+    events: [],
+    warnings: [],
+    styles: [],
+    voices: [],
+    tracks: [],
+  };
   const schedules = new Map<string, Span[]>();
   let assignments = 0;
   for (const section of root.children) {
+    if (section.name === 'events') continue;
     for (const item of section.children) {
       const a = item.attributes;
       if (item.name === 'style') {
@@ -187,7 +208,49 @@ function normalize(root: XmlElement, paths: Paths, duration?: number): Song {
       }
     }
   }
+  const participants = [...schedules.values()].filter((s) => s.length).length;
+  const { lyricFlow, maxLines } = root.attributes;
+  if (lyricFlow === 'paged' || lyricFlow === 'scrolling') song.lyricFlow = lyricFlow;
+  song.effectiveLyricFlow = participants > 1 ? 'paged' : (song.lyricFlow ?? 'scrolling');
+  if (song.lyricFlow === 'scrolling' && participants > 1)
+    song.warnings.push({ stage: 'semantic', code: 'SCROLLING_CONFLICT', path: '/song/@lyricFlow' });
+  if (maxLines !== undefined) {
+    song.maxLines = Number(maxLines);
+    if (!Number.isSafeInteger(song.maxLines) || song.maxLines < participants)
+      fail('semantic', 'INVALID_MAX_LINES', '/song/@maxLines');
+  }
+  const events = root.children.find((child) => child.name === 'events');
+  if (events) normalizeEvents(song, events, paths, duration);
   return song;
+}
+
+function normalizeEvents(song: Song, events: XmlElement, paths: Paths, duration?: number) {
+  // The next onset can belong to any track. Walk both sorted lists once.
+  const starts = song.tracks
+    .flatMap((track) => track.lines.map((line) => line.spans[0]!.start))
+    .sort((a, b) => a - b);
+  let cursor = 0;
+  for (const node of events.children) {
+    const path = paths.get(node)!;
+    const at = Number(node.attributes.at);
+    if (!Number.isSafeInteger(at)) fail('semantic', 'UNSAFE_TIME', path + '/@at');
+    if (duration !== undefined && at >= duration) fail('semantic', 'INVALID_INTERVAL', path);
+    const previous = song.events.at(-1);
+    if (previous && previous.at >= at)
+      fail('semantic', previous.at === at ? 'DUPLICATE_CLEAR' : 'INVALID_ORDER', path);
+    if (previous?.revealAt !== undefined && previous.revealAt >= at)
+      fail('semantic', 'INVALID_REVEAL', paths.get(events.children[song.events.length - 1]!)! + '/@revealAt');
+    if (node.attributes.revealAt === undefined) {
+      song.events.push({ at });
+      continue;
+    }
+    const revealAt = Number(node.attributes.revealAt);
+    if (!Number.isSafeInteger(revealAt)) fail('semantic', 'UNSAFE_TIME', path + '/@revealAt');
+    while (cursor < starts.length && starts[cursor]! < at) cursor++;
+    if (revealAt < at || cursor === starts.length || revealAt > starts[cursor]!)
+      fail('semantic', 'INVALID_REVEAL', path + '/@revealAt');
+    song.events.push({ at, revealAt });
+  }
 }
 
 /** Validate plain data without retaining or modifying the decoded tree. */

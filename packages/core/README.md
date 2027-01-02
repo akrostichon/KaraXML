@@ -1,4 +1,4 @@
-# Reading KaraXML 0.1
+# Reading KaraXML 0.1 and 0.2
 
 After `npm run build`, use the private workspace entry points from Node 24.
 The example reads a small repository fixture.
@@ -72,3 +72,14 @@ strictly later onset per voice) list shared cues once, in first matching voice
 order. Cues include trackId, zero-based lineIndex and voiceIds. Gaps cover
 silent voices at the sampled instant within [0, durationMs), including
 intro and trailing silence. Before zero only upcoming cues can appear.
+
+## Reading presentation preferences
+
+For [0.2](../../spec/0.2/README.md), retain the optional authored `lyricFlow`
+and `maxLines` for editing. Use `effectiveLyricFlow` for playback. A multi-voice
+song requesting scrolling yields a successful parse with a `SCROLLING_CONFLICT`
+entry in `song.warnings` at `/song/@lyricFlow`. Surface it during authoring.
+Both versions expose `events` in chronological order. Each entry is a global
+clear with `at` and an optional `revealAt`. An empty list means no authored clears.
+The reader validates this data. Timeline and renderer support for the new
+presentation rules is tracked in #47–49.

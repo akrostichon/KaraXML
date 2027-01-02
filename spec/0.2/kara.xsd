@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:k="https://github.com/akrostichon/KaraXML"
+           targetNamespace="https://github.com/akrostichon/KaraXML"
+           elementFormDefault="qualified" attributeFormDefault="unqualified"
+           version="0.2">
+  <!-- Lexical constraints only. ID uniqueness, reference targets, safe integer
+       bounds and interval relationships belong to semantic validation. -->
+  <xs:simpleType name="identifier">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z_][A-Za-z0-9._-]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="voiceList">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:list itemType="k:identifier"/>
+      </xs:simpleType>
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="digits">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="text">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[\s\S]*\S[\s\S]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="style">
+    <xs:attribute name="id" type="k:identifier" use="required"/>
+    <xs:attribute name="color">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="#[0-9A-Fa-f]{6}"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="font">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="serif"/>
+          <xs:enumeration value="sans-serif"/>
+          <xs:enumeration value="monospace"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="align">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="start"/>
+          <xs:enumeration value="center"/>
+          <xs:enumeration value="end"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="marker">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="underline"/>
+          <xs:enumeration value="highlight"/>
+          <xs:enumeration value="none"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="voice">
+    <xs:attribute name="id" type="k:identifier" use="required"/>
+    <xs:attribute name="label" type="k:text" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="syllable">
+    <xs:simpleContent>
+      <xs:extension base="k:text">
+        <xs:attribute name="start" type="k:digits" use="required"/>
+        <xs:attribute name="end" type="k:digits"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="word">
+    <xs:sequence>
+      <xs:element name="syllable" type="k:syllable" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="line">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="word" type="k:word"/>
+      <xs:element name="syllable" type="k:syllable"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="track">
+    <xs:sequence>
+      <xs:element name="line" type="k:line" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="k:identifier" use="required"/>
+    <xs:attribute name="voices" type="k:voiceList" use="required"/>
+    <xs:attribute name="style" type="k:identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="clearScreen">
+    <xs:attribute name="at" type="k:digits" use="required"/>
+    <xs:attribute name="revealAt" type="k:digits"/>
+  </xs:complexType>
+
+  <xs:element name="song">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="styles" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="style" type="k:style" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="voices">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="voice" type="k:voice" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="tracks">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="track" type="k:track" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="events" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="clearScreen" type="k:clearScreen" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="maxLines" type="k:digits"/>
+      <xs:attribute name="lyricFlow">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="scrolling"/>
+            <xs:enumeration value="paged"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="version" type="xs:string" use="required" fixed="0.2"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

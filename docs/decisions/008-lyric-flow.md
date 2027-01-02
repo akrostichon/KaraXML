@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Proposed 2027-01-01 for #45. Review the examples before #46. The current 0.1 format is unchanged.
+Accepted for #45 after product review of the examples proposed 2027-01-01. The current 0.1 format is unchanged.
 
 ## Context and constraints
 
