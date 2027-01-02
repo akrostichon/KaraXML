@@ -15,3 +15,21 @@ The format allows many voices. The initial renderer supports two. International 
 ## Later editor
 
 Keep #18 as discovery until the pilot provides feedback. Prioritize a reversible global shift, local MP3 preview, tap timing, editing and validation. Preserve omitted ends, text and structure across load/save. Use the [offset rules](timing.md). Avoid committing to an editor framework or splitting the epic prematurely.
+
+### Editor validation proposal (#18)
+
+Reuse the reader for structural and timing errors. Surface warnings such as
+`SCROLLING_CONFLICT` at the authored attribute, show the effective paged
+duet and offer an explicit correction. Preserve author intent on save.
+
+For layout checks, measure the selected fonts and viewport presets after
+font loading. Report the voice, line, time, measured rows and available
+height. Flag a line taller than the viewport and consecutive lines that
+cannot share a transition. Suggest splitting at a word boundary while
+preserving timing. A character count alone cannot predict wrapping across
+scripts or fonts. Keep these warnings separate from XML validity.
+
+Recheck the [scrolling fixtures](playbooks/review-flow.md) at 720p,
+1080p and 4K. Inspect both sides of each onset, wrap, clear and page
+boundary. Fail a layout if an active fitting line is clipped or an oversized
+line loses the currently sung fragment. Leave readability to singer review.
