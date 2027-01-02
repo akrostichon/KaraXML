@@ -1,9 +1,7 @@
 # Karamel-Web playback pilot
 
-The [tested player.js](https://github.com/akrostichon/Karamel-Web/blob/9734b0983e3d90a10bc42fd90320eb87ad13d968/Karamel.Web/wwwroot/js/player.js)
-supports CDG and video. Its audio initializer requires CDG bytes. A separate
-host PR must route local KaraXML pairs to their own mode and expose the
-lyrics panel. Keep CDG and video initialization unchanged.
+The [original pilot player.js](https://github.com/akrostichon/Karamel-Web/blob/9734b0983e3d90a10bc42fd90320eb87ad13d968/Karamel.Web/wwwroot/js/player.js)
+supports CDG and video. Its audio initializer requires CDG bytes. Host PR #142 subsequently added a separate KaraXML mode and lyrics panel. Keep CDG and video initialization unchanged.
 
 ## Adapter contract
 
@@ -42,7 +40,7 @@ root in PowerShell with a free sibling directory, run
 
 ```powershell
 git clone https://github.com/akrostichon/Karamel-Web.git ../Karamel-pilot
-git -C ../Karamel-pilot switch --detach 9734b0983e3d90a10bc42fd90320eb87ad13d968
+git -C ../Karamel-pilot switch --detach 6d7ec003c02b72cea871cab63503f8642b9de299
 $env:KARAMEL_ROOT = (Resolve-Path ../Karamel-pilot).Path
 $env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 npm ci
@@ -54,7 +52,15 @@ Use a trusted checkout. The optional test executes its browser modules.
 Expect zero exits and `Karamel-Web transport passed` with the revision.
 Without KARAMEL_ROOT the local pairing and binding tests still run.
 
-Chromium 156 on Linux passed the following checks at the linked revision.
+At the pinned revision above, also expect `Karamel-Web lyric flows passed`.
+The Chromium test runs the host's actual player.js with the candidate
+KaraXML modules served in memory and a simulated file picker. It uses
+the synthetic First click pair from host PR #142, adding a clear at 3 s
+and reveal at 6 s for both solo modes. Check seeks to 7.1, 1.1, 4 and
+6.5 s, restart, replacement, URL disposal and unexpected requests.
+This does not update the vendored modules or exercise the Blazor UI.
+
+Chromium 156 on Linux passed the following checks at the original pilot revision.
 
 1. CLI-converted synthetic LRC and demo clicks played on #audioPlayer in
    a test DOM. Seek, restart, media end, replacement with different lyrics,
@@ -69,4 +75,4 @@ Chromium 156 on Linux passed the following checks at the linked revision.
 
 This checks transport behavior. CDG image fidelity, Blazor file selection
 and automatic queue advancement through a new host mode remain outside
-this run. The latter two require the separate host change.
+this run.
