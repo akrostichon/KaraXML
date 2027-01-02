@@ -4,6 +4,9 @@ import { resolveStyle, type RendererOptions, type Preferences } from './styles.t
 export interface RenderedSpan {
   readonly node: HTMLSpanElement;
   readonly marker: Required<Preferences>['marker'];
+  readonly lineStart: number;
+  readonly end: number;
+  readonly segment: number;
   readonly start: number;
   readonly first: boolean;
   readonly slot: HTMLElement | undefined;
@@ -15,6 +18,7 @@ export function appendLyrics(
   voice: string | undefined,
   options: RendererOptions,
   timeline: ReturnType<typeof createTimeline>,
+  paged: boolean,
 ) {
   const styles = new Map(song.styles.map((style) => [style.id, style]));
   const labels = new Map(song.voices.map((v) => [v.id, v.label]));
@@ -38,10 +42,9 @@ export function appendLyrics(
     let slot: HTMLElement | undefined;
     // Reserve the line before measuring. The rail can disappear without shifting lyrics.
     if (
+      paged &&
       options.countIn !== false &&
-      line.spans.some((span) =>
-        timeline.countInsAt(span.start - 1, options.countIn).some((b) => b.voiceId === voice),
-      )
+      line.spans.some((span) => voice && timeline.reservesCountdown(voice, span.path))
     ) {
       slot = document.createElement('div');
       slot.style.cssText = 'height:1lh;display:flex;align-items:center;pointer-events:none';
@@ -51,7 +54,17 @@ export function appendLyrics(
     for (const [index, span] of line.spans.entries()) {
       const node = document.createElement('span');
       node.textContent = span.text;
-      nodes.set(span.path, { node, marker: style.marker, start: span.start, first: index === 0, slot });
+      const { lineStart, end, segment } = timeline.cueAtPath(span.path)!;
+      nodes.set(span.path, {
+        lineStart,
+        end,
+        segment,
+        node,
+        marker: style.marker,
+        start: span.start,
+        first: index === 0,
+        slot,
+      });
       row.append(node);
     }
     content.append(row);

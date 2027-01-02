@@ -1,7 +1,11 @@
-import { countInRemaining, usesCountdown, type CountInOptions, type Gap } from '../../core/dist/index.js';
+import {
+  approachMs,
+  countInRemaining,
+  usesCountdown,
+  type CountInOptions,
+  type Gap,
+} from '../../core/dist/index.js';
 import type { Anchor } from './layout.ts';
-
-const approachMs = 1500;
 
 export function createCountIn(content: HTMLElement, accent: string, options: CountInOptions | undefined) {
   const rail = document.createElement('div');
@@ -18,6 +22,8 @@ export function createCountIn(content: HTMLElement, accent: string, options: Cou
   bar.dataset.countIn = '';
   rail.setAttribute('aria-hidden', 'true');
   rail.append(bar);
+  // Keep the rail out of normal flow even before the initial measurement.
+  rail.hidden = true;
 
   content.append(entry, rail);
 
@@ -47,5 +53,45 @@ export function createCountIn(content: HTMLElement, accent: string, options: Cou
         entry.hidden = false;
       }
     },
+  };
+}
+
+// Absolute, zero-height wrapper keeps the clock out of the measured lyric flow.
+export function createSongClock(viewport: HTMLElement, accent: string, leadMs?: number) {
+  const center = document.createElement('div');
+  center.style.cssText = 'position:absolute;width:100%;top:50%;height:0;pointer-events:none;z-index:1';
+  center.setAttribute('aria-hidden', 'true');
+  const dial = document.createElement('div');
+  dial.dataset.intro = '';
+  dial.style.cssText =
+    'position:absolute;left:50%;transform:translate(-50%,-50%);width:min(22cqh,32cqw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:600 min(11cqh,16cqw)/1 system-ui;font-variant-numeric:tabular-nums';
+  const number = document.createElement('span');
+  number.dataset.seconds = '';
+  const ring = document.createElement('div');
+  ring.style.cssText =
+    'position:absolute;inset:0;border-radius:50%;mask:radial-gradient(closest-side,transparent 92%,black 94%)';
+  const caption = document.createElement('span');
+  caption.textContent = 'Outro';
+  caption.style.cssText = 'position:absolute;top:110%;font-size:.46em;line-height:1';
+  dial.append(ring, number, caption);
+  center.append(dial);
+  viewport.prepend(center);
+  return (ms: number, onset: number | undefined, outro: boolean, reduced: boolean) => {
+    center.hidden = onset === undefined;
+    if (onset === undefined) return;
+    caption.hidden = !outro;
+    ring.hidden = reduced;
+    const remaining = onset - ms;
+    const seconds = Math.ceil(remaining / 1000);
+    const label =
+      seconds < 60 ? String(seconds) : Math.floor(seconds / 60) + '∶' + String(seconds % 60).padStart(2, '0');
+    if (number.textContent !== label) {
+      number.textContent = label;
+      number.style.fontSize = label.length > 2 ? '0.56em' : '1em';
+    }
+    const turn = 1 - (seconds - remaining / 1000);
+    ring.style.background = 'conic-gradient(' + accent + ' ' + turn + 'turn, #8884 0)';
+    dial.style.opacity =
+      outro || reduced ? '1' : String(Math.min(1, remaining / Math.max(1, leadMs ?? 3000)) ** 2);
   };
 }
