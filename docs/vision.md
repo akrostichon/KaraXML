@@ -33,3 +33,25 @@ Recheck the [scrolling fixtures](playbooks/review-flow.md) at 720p,
 1080p and 4K. Inspect both sides of each onset, wrap, clear and page
 boundary. Fail a layout if an active fitting line is clipped or an oversized
 line loses the currently sung fragment. Leave readability to singer review.
+
+## Playback feature: artist and title screen
+
+Deliver this in a separate playback change. Show the song title and artist
+from the player during the opening. Use available fields and skip an empty
+card. Keep the 0.2 format and the ZIP contents unchanged.
+
+Karamel-Web owns the default icon and a persistent local override shared by
+all songs. Offer reset to the built-in icon. Validate type, byte size and
+decoded dimensions before use. Prefer a local PNG, reject remote references
+and fall back to the built-in icon if loading fails. Revoke temporary URLs
+on replacement and disposal. A standalone player without branding can
+show text alone. Never accept a logo override from a song or archive.
+
+Provide metadata and branding through optional player settings for both
+standalone and host playback. Keep settings storage, file selection and
+icon artwork in the host. Render text as text. Use media time, including
+seek and restart. Shorten or skip the card before the first lyric preview
+or entry signal. Preserve the full countdown, scroll trajectory and audio
+timing. For songs without enough room, consider a pre-play card while
+paused. Test both flows, immediate starts, missing fields, replacement,
+reduced motion and offline use. Review the host artwork separately.
