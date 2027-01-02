@@ -33,6 +33,10 @@ unverified gates open. Repeat affected checks after candidate changes.
 
 ### Migration boundary
 
+For #17 replay the [omitted-end cases](decisions/010-span-timing.md)
+with old and new players. Check one-word imports, unspaced scripts,
+count-ins and deliberate holds. Record the player version alongside XML.
+
 Keep 0.1 files unchanged for older readers. To author presentation preferences
 or clear events, switch to [0.2](../spec/0.2/README.md) and validate again.
 The historical unknown-version fixture declares 0.2 and becomes readable by

@@ -20,7 +20,8 @@ A syllable is the smallest **timed text span** supplied by the author. A basic L
 
 - Use integer milliseconds from media start. Include the start and exclude the end.
 - An omitted end uses the next syllable start in the same track. For the last span use the MP3 duration. Without a known duration keep the final end unresolved until metadata arrives. Reject nonpositive resolved intervals.
-- In the example the first span ends at 1250 ms. The explicit end at 1600 ms creates a 4400 ms rest. Without it the second span would continue to 6000 ms. Preserve empty LRC timestamps as boundaries for the preceding span.
+- Playback caps each omitted interval at 2500 ms unless the trimmed text contains whitespace. This applies equally to basic and Enhanced LRC imports. Preserve the original text and missing ends. Use playback bounds for rests and countdowns. The parser still validates the full document intervals. See [ADR 010](decisions/010-span-timing.md).
+- In the example the first span ends at 1250 ms. The explicit end at 1600 ms creates a 4400 ms rest. Without it the second span would have a document end of 6000 ms and stop playing at 3750 ms. Preserve empty LRC timestamps as boundaries for the preceding span.
 - Measure rests across all tracks assigned to each voice, including shared parts. Keep one shared cue in the timeline and show it in each participating lane.
 - A positive offset delays lyrics. A device correction of +100 ms samples the timeline at media time minus 100 ms. An editor shift adds 100 ms to explicit timestamps once. Never bake device settings into exported lyrics.
 

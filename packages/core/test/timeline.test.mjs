@@ -123,3 +123,12 @@ test('a countdown runs to onset without changing type in its last seconds', () =
   assert.equal(at(6500, { leadMs: 1000 }), 0.5);
   assert.equal(at(5500, false), 0);
 });
+
+test('a shorter playback cue cannot hide a deferred document overlap', () => {
+  const overlap = xml
+    .replace(' end="1000"', '')
+    .replace('start="1000">Hel', 'start="4000">Hel')
+    .replace('start="1250" end="1600"', 'start="4250" end="4600"')
+    .replace('start="1000" end="6000"', 'start="4000" end="6000"');
+  assert.throws(() => createTimeline(song(overlap), 8000), /Voice overlap/);
+});

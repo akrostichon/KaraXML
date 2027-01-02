@@ -25,6 +25,7 @@ A single npm workspace lets schema, fixtures and reference code change together.
 ## Accepted decisions
 
 - [008 — Lyric flow, independent pages and global clears](008-lyric-flow.md)
+- [010 — Playback limit for omitted ends](010-span-timing.md)
 
 ## Proposed decisions
 
