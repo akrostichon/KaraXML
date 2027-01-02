@@ -54,6 +54,83 @@ try {
   await page.goto('https://karaxml.test/');
   const baseline = await listeners('document');
   const fonts = await listeners('document.fonts');
+  await page.evaluate(
+    async (source) => {
+      const { parse } = await import('/core/dist/browser.js');
+      const { createRenderer } = await import('/renderer/dist/index.js');
+      const box = document.createElement('div');
+      document.body.append(box);
+      for (const width of [1280, 1920, 3840]) {
+        box.style.cssText = 'width:' + width + 'px;height:' + (width * 9) / 16 + 'px';
+        // Original synthetic solo with a wrapped line, uneven rests and an instrumental tail.
+        const solo =
+          source.slice(0, source.indexOf('<tracks>')).replace('paged', 'scrolling') +
+          '<tracks><track id="test" voices="a">' +
+          [
+            [1000, 1500, 'A'],
+            [1500, 2000, 'B'],
+            [3500, 5500, 'A long line with a second row and several more words'],
+            [9500, 11000, 'C'],
+          ]
+            .map(
+              ([start, end, text]) =>
+                '<line><syllable start="' + start + '" end="' + end + '">' + text + '</syllable></line>',
+            )
+            .join('') +
+          '</track></tracks></song>';
+        const scroll = createRenderer(box, parse(solo).value, 16000, () => 0);
+        const lines = [...box.querySelectorAll('[role=group]')];
+        const gap = (i) => lines[i].offsetTop - lines[i - 1].offsetTop - lines[i - 1].offsetHeight;
+        if (!(gap(1) < gap(2) && gap(2) < gap(3))) throw Error('Spacing order at ' + width);
+        const viewport = box.getBoundingClientRect();
+        for (const ms of [3500, 4100, 5499, 9500, 10999, 14000, 16000, 5499]) {
+          scroll.renderAt(ms);
+          const active = box.querySelector('[aria-current]');
+          if (ms < 11000) {
+            const rect = active.parentElement.getBoundingClientRect();
+            if (rect.top < viewport.top - 1 || rect.bottom > viewport.bottom + 1)
+              throw Error('Clipped line at ' + width + ' and ' + ms);
+          } else if (lines.at(-1).getBoundingClientRect().bottom > viewport.top + 1)
+            throw Error('Stale outro lyrics');
+          const seconds = box.querySelector('[data-seconds]');
+          if (
+            Boolean(seconds.getClientRects().length) !== (ms === 14000) ||
+            (ms === 14000 && seconds.textContent !== '2')
+          )
+            throw Error('Outro seek ' + ms);
+        }
+        scroll.dispose();
+        for (const xml of [
+          source,
+          source.replace('voices="a b"', 'voices="a"').replace('paged', 'scrolling'),
+        ]) {
+          const player = createRenderer(box, parse(xml).value, 30000, () => 0);
+          const rows = () =>
+            [...box.querySelectorAll('[role=group]')]
+              .filter((row) => getComputedStyle(row).visibility === 'visible')
+              .map((row) => row.textContent);
+          for (const ms of [9999, 10000, 11000, 18999, 19000, 19999, 20000, 24000, 9999, 10000, 0]) {
+            player.renderAt(ms);
+            const expected = ms < 10000 ? 'Blue gate' : ms < 19000 ? '' : ms < 24000 ? 'Open' : 'Home';
+            if ([...new Set(rows())].join('|') !== expected)
+              throw Error('Clear visibility ' + ms + ' ' + rows());
+            if (ms === 19000) {
+              const bar = box.querySelector('[data-count-in]');
+              if (
+                xml.includes('scrolling')
+                  ? !bar.hidden || box.querySelector('[data-seconds]').textContent !== '1'
+                  : bar.hidden || Math.abs(parseFloat(bar.style.transform.slice(7)) - 1 / 3) > 0.001
+              )
+                throw Error('Late signal');
+            }
+          }
+          player.dispose();
+        }
+      }
+      box.remove();
+    },
+    readFileSync('../../spec/0.2/examples/round-trip.kara.xml', 'utf8'),
+  );
   await page.evaluate(async (xml) => {
     const { parse } = await import('/core/dist/browser.js');
     window.song = parse(xml).value;
@@ -183,6 +260,7 @@ try {
     }
     custom.dispose();
     const solo = structuredClone(song);
+    solo.effectiveLyricFlow = 'paged';
     // An unused voice has an all-song gap and must not mask the singer's actual rest.
     solo.voices.unshift({ id: 'unused', label: 'Unused' });
     const rest = createRenderer(host, solo, 10000, () => 3000, { countIn: { minimumMs: 2000 } });
@@ -226,8 +304,52 @@ try {
     rest.renderAt(4000);
     if (!bar.hidden || !entry.hidden) throw Error('Late indicator');
     rest.dispose();
+    // Synthetic five-second intro, sampled out of order to exercise restart.
+    const opening = structuredClone(song);
+    opening.tracks[0].lines.splice(0, 1);
+    opening.tracks[0].lines[0].spans[0].start = 5000;
+    opening.tracks[0].lines[0].spans[0].text = 'Opening';
+    opening.tracks[0].lines[0].spans[0].end = 6500;
+    opening.tracks[0].lines[0].spans[0].explicitEnd = true;
+    for (const enabled of [true, false]) {
+      const view = createRenderer(host, opening, 10000, () => 0, enabled ? {} : { countIn: false });
+      const dial = host.querySelector('[data-intro]');
+      if (!!dial !== enabled) throw Error('Intro preference');
+      const bounds = host.getBoundingClientRect();
+      const topAt = (ms) => {
+        view.renderAt(ms);
+        if (dial && ms < 5000) {
+          const rect = dial.getBoundingClientRect();
+          if (
+            Math.abs(rect.top + rect.height / 2 - bounds.top - bounds.height / 2) > 1 ||
+            dial.querySelector('[data-seconds]').textContent !== String(Math.ceil((5000 - ms) / 1000))
+          )
+            throw Error('Intro position or time at ' + ms);
+        }
+        return host.querySelector('[role=group] span').getBoundingClientRect().top;
+      };
+      const start = topAt(0);
+      const halfway = topAt(3500);
+      if (dial && !(Number(dial.style.opacity) > 0 && Number(dial.style.opacity) < 1))
+        throw Error('Intro fade');
+      const onset = topAt(5000);
+      if (
+        start < bounds.bottom ||
+        halfway >= bounds.bottom ||
+        halfway <= onset ||
+        onset < bounds.top ||
+        topAt(3500) !== halfway ||
+        topAt(0) !== start
+      )
+        throw Error('Intro motion');
+      topAt(5000);
+      if (dial?.getClientRects().length || !host.querySelector('[aria-current]'))
+        throw Error('Intro handoff');
+      view.dispose();
+    }
     for (const length of [2999, 3000, 3001]) {
       const fixture = structuredClone(song);
+      fixture.effectiveLyricFlow = 'paged';
       fixture.tracks[0].lines.splice(0, 1);
       const intro = fixture.tracks[0].lines[0].spans[0];
       intro.start = length;
@@ -545,6 +667,97 @@ try {
       { mp3, video: video.toString('base64') },
     );
     console.log('Karamel-Web transport passed', revision);
+    // Recent host checkouts expose the KaraXML lifecycle added in Karamel-Web #142.
+    // Replace the file picker with synthetic pairs and serve this candidate build in memory.
+    if (
+      await page.evaluate(
+        async () => typeof (await import('/js/player.js')).initializeKaraXmlPlayer === 'function',
+      )
+    ) {
+      await page.route('https://karaxml.test/js/fileAccess.js', (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          body: 'export function getKaraXmlFiles(){return window.testPair}',
+        }),
+      );
+      await page.route(
+        /^https:\/\/karaxml\.test\/lib\/karaxml\/(player|renderer|core)\/dist\/[a-z]+\.js$/,
+        (route) =>
+          route.fulfill({
+            contentType: 'text/javascript',
+            body: readFileSync('../' + new URL(route.request().url()).pathname.slice('/lib/karaxml/'.length)),
+          }),
+      );
+      const fixture = join(root, 'tools/karaxml/Test - First');
+      await page.evaluate(
+        async ({ source, bytes }) => {
+          const player = await import('/js/player.js');
+          const panel = document.createElement('div');
+          panel.id = 'karaLyrics';
+          panel.style.cssText = 'width:1280px;height:720px';
+          document.body.append(panel);
+          const audio = document.getElementById('audioPlayer');
+          const seeked = () =>
+            new Promise((resolve) => audio.addEventListener('seeked', resolve, { once: true }));
+          for (const flow of ['scrolling', 'paged']) {
+            const song = source
+              .replace('version="0.1"', 'version="0.2" maxLines="1" lyricFlow="' + flow + '"')
+              .replace('</song>', '<events><clearScreen at="3000" revealAt="6000"/></events></song>');
+            window.testPair = [
+              new File([Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0))], 'Pilot.mp3', {
+                type: 'audio/mpeg',
+              }),
+              new File([song], 'Pilot.kara.xml'),
+            ];
+            if (!(await player.initializeKaraXmlPlayer('', 'Pilot.mp3', { async invokeMethodAsync() {} })))
+              throw Error('Host initialization');
+            player.pausePlayback();
+            if (urls.size !== 1 || panel.childElementCount !== 1) throw Error('Host replacement');
+            for (const [seconds, expected] of [
+              [7.1, 'Back '],
+              [1.1, 'One '],
+              [4, null],
+              [6.5, null],
+            ]) {
+              const ready = seeked();
+              audio.currentTime = seconds;
+              await ready;
+              const active = panel.querySelector('[aria-current]');
+              if ((active?.textContent ?? null) !== expected) throw Error('Host seek ' + seconds);
+              if (
+                seconds === 4 &&
+                [...panel.querySelectorAll('[role=group]')].some(
+                  (row) => getComputedStyle(row).visibility !== 'hidden',
+                )
+              )
+                throw Error('Host clear');
+              if (
+                seconds === 6.5 &&
+                panel.querySelector('[data-count-in]').hidden &&
+                !panel.querySelector('[data-seconds]')?.getClientRects().length
+              )
+                throw Error('Host reveal');
+            }
+            const ready = seeked();
+            player.restartPlayback();
+            await ready;
+            player.pausePlayback();
+            if (player.getPlaybackPosition() >= 1 || panel.querySelector('[aria-current]'))
+              throw Error('Host restart');
+          }
+          player.dispose();
+          delete window.testPair;
+          if (!panel.hidden || panel.childElementCount || urls.size || pending.size)
+            throw Error('Host release');
+          panel.remove();
+        },
+        {
+          source: readFileSync(fixture + '.kara.xml', 'utf8'),
+          bytes: readFileSync(fixture + '.mp3', 'base64'),
+        },
+      );
+      console.log('Karamel-Web lyric flows passed', revision);
+    }
   }
   assert.deepEqual(errors, []);
   console.log('CLI to DOM, layout invalidation and three local MP3 lifecycles passed.');

@@ -48,9 +48,16 @@ export function measureLayout(viewport: HTMLElement, content: HTMLElement, spans
     lineHeight: parseFloat(style.lineHeight),
   };
   const positions = new Map<RenderedSpan, Part[]>();
+  const bounds = new Map<RenderedSpan, { top: number; bottom: number }>();
+  let row: { top: number; bottom: number } | undefined;
   const anchors = new Map<RenderedSpan, Anchor>();
   const rtlSpans = new Set<RenderedSpan>();
   for (const span of spans) {
+    if (span.first) {
+      const rect = span.node.parentElement!.getBoundingClientRect();
+      row = { top: rect.top - origin.top, bottom: rect.bottom - origin.top };
+    }
+    if (row) bounds.set(span, row);
     const rects = Array.from(span.node.getClientRects());
     const rtl = getComputedStyle(span.node).direction === 'rtl';
     if (rtl) rtlSpans.add(span);
@@ -72,5 +79,5 @@ export function measureLayout(viewport: HTMLElement, content: HTMLElement, spans
   for (const span of positions.keys()) {
     span.node.style.setProperty('--direction', rtlSpans.has(span) ? 'to left' : 'to right');
   }
-  return { positions, anchors, em };
+  return { positions, anchors, em, bounds };
 }
