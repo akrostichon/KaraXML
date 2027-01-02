@@ -166,7 +166,7 @@ in player settings and project preview, independent of lyric timing.
   ordering and unknown events. Test direct seeks, reverse seeks, skipped
   frames and continuous playback at each boundary and ±1 ms. Include
   override/reset ties, reflow, independent turns and caption clipping.
-- **Freeze gate.** Coordinate with [#64](https://github.com/akrostichon/KaraXML/issues/64)
+- **Freeze gate (timing superseded by [ADR 010](010-span-timing.md)).** Coordinate with [#64](https://github.com/akrostichon/KaraXML/issues/64)
   at [#17 qualification](../release.md#migration-boundary). Do not infer
   granularity from a single span. The planned 2500 ms cap for eligible
   omitted ends (5000 to 7500 with next start 20000, earlier start or media

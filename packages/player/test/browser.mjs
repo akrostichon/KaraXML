@@ -13,11 +13,16 @@ const cli = (...args) => execFileSync(process.execPath, ['../cli/bin/karaxml.js'
 const input = join(dir, 'Test song.lrc');
 const output = join(dir, 'Test song.kara.xml');
 let xml;
+let timingXml;
 try {
   writeFileSync(input, '[00:01]Blue <00:01.5>kite\n[00:02]\n[00:04]<b>🌙</b>' + '長'.repeat(200));
   cli('convert', input);
   cli('validate', output);
   xml = readFileSync(output, 'utf8');
+  // Original synthetic import for #64.
+  writeFileSync(input, '[00:05]Go <00:20>Go now');
+  cli('convert', input, '--force');
+  timingXml = readFileSync(output, 'utf8');
 } finally {
   rmSync(dir, { recursive: true });
 }
@@ -94,6 +99,18 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(opening);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(async (source) => {
+    const { parse } = await import('/core/dist/browser.js');
+    const { createRenderer } = await import('/renderer/dist/index.js');
+    const box = document.querySelector('main');
+    const renderer = createRenderer(box, parse(source).value, 30000, () => 0);
+    for (const ms of [7499, 7500, 7501, 19999, 20000, 20001, 25000, 7500, 7499]) {
+      renderer.renderAt(ms);
+      const expected = ms < 7500 ? 'Go ' : ms >= 20000 ? 'Go now' : undefined;
+      if (box.querySelector('[aria-current]')?.textContent !== expected) throw Error('Imported cue at ' + ms);
+    }
+    renderer.dispose();
+  }, timingXml);
   const baseline = await listeners('document');
   const fonts = await listeners('document.fonts');
   await page.evaluate(
@@ -186,9 +203,10 @@ try {
       host.style.width = width + 'px';
       host.style.height = (width * 9) / 16 + 'px';
       document.fonts.dispatchEvent(new Event('loadingdone'));
-      for (const ms of [999, 1000, 1250, 1500, 2000, 4000, 9999, 10000, 1000]) {
+      for (const ms of [999, 1000, 1250, 1500, 2000, 4000, 6499, 6500, 6501, 9999, 10000, 1000]) {
         view.renderAt(ms);
         const cue = host.querySelector('[aria-current]');
+        if (ms >= 4000 && Boolean(cue) !== ms < 6500) throw Error('Final cue at ' + ms);
         const first = host.querySelector('[role=group] span');
         const fill = (node) => node.style.getPropertyValue('--progress');
         if (fill(first) !== (ms < 1000 ? '' : ms === 1000 ? '0%' : ms === 1250 ? '50%' : '100%'))
@@ -196,7 +214,7 @@ try {
         if (cue) {
           if (getComputedStyle(cue).backgroundClip !== 'text') throw Error('Missing text fill');
           const rects = Array.from(cue.getClientRects());
-          const target = ms === 9999 ? rects.at(-1) : rects[0];
+          const target = ms === 6499 ? rects.at(-1) : rects[0];
           const bounds = host.getBoundingClientRect();
           if (target.top < bounds.top || target.bottom > bounds.bottom) throw Error('Scroll ' + ms);
         }

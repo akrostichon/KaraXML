@@ -41,6 +41,7 @@ export function createTimeline(song: Song, durationMs: number, indicators: Count
     return { start: at, revealAt, automatic: Infinity };
   });
   const segmentAt = (ms: number) => nextIndex(boundaries, ms);
+  const documentEnds = new Map<Cue, number>();
   const byPath = new Map<string, Cue>();
   const voices = new Map<string, Cue[]>(song.voices.map(({ id }) => [id, []]));
   for (const track of song.tracks) {
@@ -54,13 +55,17 @@ export function createTimeline(song: Song, durationMs: number, indicators: Count
       if (end === null || end <= span.start || end > durationMs) {
         throw new RangeError('Invalid interval at ' + span.path);
       }
+      // Keep document bounds for overlap validation. Only playback gets a shorter cue.
+      const playbackEnd =
+        span.explicitEnd || /\s/u.test(span.text.trim()) ? end : Math.min(end, span.start + 2500);
       const cue = Object.freeze({
         ...span,
-        end,
+        end: playbackEnd,
         trackId: track.id,
         voiceIds,
         segment: segmentAt(span.lineStart),
       });
+      documentEnds.set(cue, end);
       byPath.set(cue.path, cue);
       for (const id of voiceIds) voices.get(id)!.push(cue);
     }
@@ -72,7 +77,7 @@ export function createTimeline(song: Song, durationMs: number, indicators: Count
   for (const [voiceId, cues] of voices) {
     cues.sort((a, b) => a.start - b.start);
     for (let i = 1; i < cues.length; i++) {
-      if (cues[i - 1]!.end > cues[i]!.start) {
+      if (documentEnds.get(cues[i - 1]!)! > cues[i]!.start) {
         throw new RangeError('Voice overlap at ' + cues[i]!.path);
       }
     }

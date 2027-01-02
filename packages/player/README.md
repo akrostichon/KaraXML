@@ -64,8 +64,9 @@ The full gap determines the choice, even after seeking. Touching lines
 and the outro get neither. Reduced motion keeps the indicator static.
 Pass `{ countIn: false }` to hide both indicators or `{ countIn: { minimumMs: 4000,
 leadMs: 2000 } }` to tune it. A lead longer than the gap starts at the gap
-boundary. An omitted end extends to the next onset or media end, so mark
-rests explicitly. Timestamps alone cannot reveal an unmarked rest.
+boundary. An omitted end uses the next onset or media end, capped at
+2500 ms unless the trimmed text contains whitespace. Mark exact rests
+and long holds explicitly.
 
 ## Duets
 

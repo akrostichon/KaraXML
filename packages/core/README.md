@@ -62,6 +62,10 @@ if (result.ok) {
 }
 ```
 
+Playback limits omitted ends to 2500 ms unless the trimmed text contains
+whitespace. Use `cueAtPath` for effective ends. Parsed spans retain their
+document bounds for validation. See [ADR 010](../../docs/decisions/010-span-timing.md).
+
 The required duration resolves omitted final ends on a copy. Invalid bounds
 or deferred voice overlaps throw RangeError. Prefer validating with duration
 first for structured diagnostics. The optional device offset defaults to zero

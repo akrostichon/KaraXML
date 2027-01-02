@@ -14,7 +14,9 @@ Read the [0.1 XML specification and examples](spec/0.1/README.md) and
 [glossary](docs/Glossary.md). A syllable may cover a whole line. Words
 and lines inherit their bounds from their children. A missing end uses
 the next start on the same track or, for the last cue, the MP3 duration
-once known. Set an earlier explicit end to leave a rest. The start is
+once known. [Playback](docs/timing.md) limits that interval to 2500 ms
+unless the trimmed span contains whitespace. Set an explicit end for a
+long hold or an exact rest. The start is
 inclusive and the end exclusive.
 
 ## Working from an issue
