@@ -11,26 +11,33 @@
   <button type="button">Dispose</button>
   <label><input id="titles" type="checkbox" checked /> Title screen on next load</label>
   <button id="sample" disabled>Load opening sample</button>
+  <p id="diagnosis" role="status">Loading player modules…</p>
   <main></main>
   <script type="module">
     import { parse } from '../core/dist/browser.js';
-    import { createPlayer } from './dist/index.js';
+    import { createPlayer } from './dist/index.js?opening=2';
 
     const host = document.querySelector('main');
     const input = document.querySelector('input');
+    const diagnosis = document.querySelector('#diagnosis');
     let player;
     document.querySelector('button').onclick = () => {
       player?.dispose();
+      player = undefined;
+      diagnosis.textContent = '';
       host.replaceChildren();
       input.value = '';
     };
     const clicks = await (await fetch('../../apps/demo/clicks.mp3')).blob();
     const settings = () => ({ titleScreen: document.querySelector('#titles').checked });
     const sample = document.querySelector('#sample');
+    diagnosis.textContent = 'Load the sample, then press Play.';
     sample.disabled = false;
-    sample.onclick = () => {
+    sample.onclick = async () => {
       player?.dispose();
+      player = undefined;
       input.value = '';
+      diagnosis.textContent = '';
       host.replaceChildren();
       // Original CC0 example by KaraXML contributors. Replace the bundled
       // click fixture's 44-byte encoder tag with two short ID3v2.4 frames.
@@ -40,13 +47,44 @@
       const song = parse(`<song xmlns="https://github.com/akrostichon/KaraXML" version="0.2">
         <voices><voice id="a" label="Solo"/></voices>
         <tracks><track id="t" voices="a"><line><syllable start="8000" end="9000">Eight</syllable></line></track></tracks></song>`);
-      player = createPlayer(host, song.value, mp3, settings());
+      const options = settings();
+      player = createPlayer(host, song.value, mp3, options);
+      if (!options.titleScreen) {
+        diagnosis.textContent = 'Title screen disabled for this load.';
+        return;
+      }
+      const current = player;
+      if (!current.metadata) {
+        diagnosis.textContent = 'Opening unavailable. Check the player build and reload without cache.';
+        return;
+      }
+      diagnosis.textContent = 'Reading sample ID3 tags…';
+      const { title, artist } = await current.metadata;
+      if (current !== player) return;
+      if (!title || !artist) {
+        diagnosis.textContent = 'Sample ID3 check failed. Expected both title and artist.';
+        return;
+      }
+      const label = title + ' / ' + artist;
+      diagnosis.textContent = 'Ready · ' + label + ' · Press Play for a 3-second title screen.';
+      function report() {
+        if (current !== player) return;
+        const card = host.querySelector('[data-title-screen]');
+        const showing = card?.getClientRects().length && Number(getComputedStyle(card).opacity) > 0;
+        const phase = current.audio.currentTime >= 3 ? 'Lyrics' :
+          showing ? 'Title visible' : card ? 'Title hidden' : 'Title missing';
+        diagnosis.textContent = phase + ' · ' + label;
+      }
+      current.audio.addEventListener('playing', () => requestAnimationFrame(report));
+      current.audio.addEventListener('timeupdate', () => { if (current.audio.currentTime > 0) report(); });
     };
     input.disabled = false;
     input.onchange = async () => {
       const file = input.files[0];
       if (!file) return;
       player?.dispose();
+      player = undefined;
+      diagnosis.textContent = '';
       host.replaceChildren();
       if (file.size > 1048576) {
         host.textContent = 'Choose a file up to 1 MiB.';

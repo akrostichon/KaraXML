@@ -112,8 +112,8 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 1. Open http://127.0.0.1:8000/packages/player/example.html and select
-   **Load opening sample**. Expect paused controls without a title card.
-2. Play. Expect centered River Lights above smaller Blue Sky on a dark
+   **Load opening sample**. Expect Ready, River Lights and Blue Sky in the status line and paused controls without a title card.
+2. Play. Expect Title visible in the status line and centered River Lights above smaller Blue Sky on a dark
    gradient. Pause at one second. The card must hold.
 3. Resume. Expect a fade from 2.6 to 3 seconds (instant cut with reduced
    motion), then the countdown and Eight on the eighth click.

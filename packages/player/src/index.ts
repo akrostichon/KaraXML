@@ -67,6 +67,7 @@ export function createPlayer(host: HTMLElement, song: Song, mp3: Blob, preferenc
 
   return {
     audio,
+    metadata: tags,
     dispose() {
       if (!listeners.signal.aborted) release();
       panel.remove();

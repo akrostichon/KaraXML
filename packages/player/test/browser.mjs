@@ -60,12 +60,20 @@ try {
   await page.click('#sample');
   await page.waitForSelector('audio[controls]');
   const screen = page.locator('[data-title-screen]');
+  await page
+    .locator('#diagnosis')
+    .filter({ hasText: /Ready.*River Lights/ })
+    .waitFor({ timeout: 5000 });
   assert.equal(await screen.isVisible(), false);
   await page.locator('audio').evaluate(async (audio) => {
     await audio.play();
     audio.pause();
   });
   await screen.waitFor({ state: 'visible', timeout: 5000 });
+  await page
+    .locator('#diagnosis')
+    .filter({ hasText: /Title visible/ })
+    .waitFor({ timeout: 5000 });
   assert.equal(await screen.innerText().then((text) => text.replace(/\s+/g, ' ')), 'River Lights Blue Sky');
   await page.locator('audio').evaluate((audio) => {
     audio.currentTime = 3.1;
