@@ -110,6 +110,7 @@ mismatch by media time. The automated checks cannot judge comfort.
 The product owner visually accepted the 25-second Hafenfahrt v3 scrolling
 preview at revision `131e5b2`. This covers the intro, varied spacing, the
 two moving approaches, wrapped phrases and the outro. Preserve the numeric
+scrolling countdown and the paged bar.
 The product owner also accepted the Phase B comparison covering solo
 page turns, independent duet turns, the shared clear and late reveal.
 
