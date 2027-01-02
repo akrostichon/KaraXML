@@ -1,3 +1,4 @@
+import { readId3 } from './id3.ts';
 import { companionMp3Name } from '../../core/dist/index.js';
 import { parse } from '../../core/dist/browser.js';
 
@@ -16,5 +17,5 @@ export async function readPair(files: readonly File[]) {
   const source = new TextDecoder('utf-8', { fatal: true }).decode(await xml.arrayBuffer());
   const result = parse(source);
   if (!result.ok) throw new Error(result.error.code + ' ' + result.error.path);
-  return { song: result.value, mp3 };
+  return { song: result.value, mp3, metadata: await readId3(mp3) };
 }

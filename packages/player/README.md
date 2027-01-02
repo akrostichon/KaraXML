@@ -74,3 +74,50 @@ order, with cyan and pink fills. Each voice has its own timing. A short entry ma
 A shared cue is stored once and displayed in both lanes in their own colors.
 Both solo lanes remain available for the next entries. The 0.1 overlap
 rule still applies. More than two referenced voices raise a RangeError.
+
+## Opening screen
+
+Standalone playback reads local MP3 tags automatically. For host playback
+pass the `metadata` returned by `readPair` to `attachLyrics` as shown in
+the [pilot](../../docs/karamel-pilot.md). For an archive use `createPlayer`
+with its MP3 blob. Raw renderer calls draw lyrics only.
+
+Pass `titleScreen: false` in the shared player options to disable the
+default for all subsequent loads. The host stores this setting. Supply
+optional `logo` artwork as a local PNG Blob up to 2 MiB and 2048 pixels
+per side. The host chooses its built-in logo on override failure or reset.
+Invalid artwork reaching the player leaves text alone. Set CSS colors
+`--karaxml-title-from` and `--karaxml-title-to` on the host for branding.
+
+Use the leading ID3v2.3/2.4 TIT2 and TPE1 fields, either alone or together.
+Skip unreadable fields, transformed frames, unsynchronised tags and tags
+over 4 MiB. Inspect at most 1024 frames and 16 KiB per text field.
+No filename fallback. Missing both fields skips the screen.
+
+From first playback, show up to five seconds of media time, reserving
+at least five seconds before the earliest vocal onset across all lanes
+(or a longer configured count-in lead). Skip windows shorter than two
+seconds. Fade over the last 400 ms unless reduced motion is enabled.
+Pause, seek and restart use the same media position as the underlying
+lyrics. The loaded, unplayed song never shows the card.
+
+### Visual check
+
+With Node 24, Python 3 and desktop Chrome, run from the root in PowerShell.
+
+```powershell
+npm ci
+npm run check
+py -3 -m http.server 8000 --bind 127.0.0.1
+```
+
+1. Open http://127.0.0.1:8000/packages/player/example.html and select
+   **Load opening sample**. Expect Ready, River Lights and Blue Sky in the status line and paused controls without a title card.
+2. Play. Expect Title visible in the status line and centered River Lights above smaller Blue Sky on a dark
+   gradient. Pause at one second. The card must hold.
+3. Resume. Expect a fade from 2.6 to 3 seconds (instant cut with reduced
+   motion), then the countdown and Eight on the eighth click.
+4. Seek to one second. Expect the card again. Uncheck the setting,
+   reload the sample via the button and play. Expect no card.
+
+Pass only if every transition matches and both lines are legible.

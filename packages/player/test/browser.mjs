@@ -1,3 +1,4 @@
+import { opening } from './opening.mjs';
 /* global host, song, view, api, reads:writable, pending, urls */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -41,17 +42,58 @@ try {
       errors.push('Unexpected request');
       return route.abort();
     }
+    if (pathname === '/player/example.html')
+      return route.fulfill({ contentType: 'text/html', body: readFileSync('example.html') });
+    if (pathname === '/apps/demo/clicks.mp3')
+      return route.fulfill({ contentType: 'audio/mpeg', body: readFileSync('../../apps/demo/clicks.mp3') });
     if (pathname === '/')
       return route.fulfill({
         contentType: 'text/html',
         body: '<!doctype html><main style="width:320px;height:180px"></main>',
       });
-    if (/^\/(core|renderer|player)\/dist\/[a-z]+\.js$/.test(pathname))
+    if (/^\/(core|renderer|player)\/dist\/[a-z0-9]+\.js$/.test(pathname))
       return route.fulfill({ contentType: 'text/javascript', body: readFileSync('..' + pathname) });
     errors.push(pathname);
     return route.abort();
   });
+  await page.goto('https://karaxml.test/player/example.html');
+  await page.click('#sample');
+  await page.waitForSelector('audio[controls]');
+  const screen = page.locator('[data-title-screen]');
+  await page
+    .locator('#diagnosis')
+    .filter({ hasText: /Ready.*River Lights/ })
+    .waitFor({ timeout: 5000 });
+  assert.equal(await screen.isVisible(), false);
+  await page.locator('audio').evaluate(async (audio) => {
+    await audio.play();
+    audio.pause();
+  });
+  await screen.waitFor({ state: 'visible', timeout: 5000 });
+  await page
+    .locator('#diagnosis')
+    .filter({ hasText: /Title visible/ })
+    .waitFor({ timeout: 5000 });
+  assert.equal(await screen.innerText().then((text) => text.replace(/\s+/g, ' ')), 'River Lights Blue Sky');
+  await page.locator('audio').evaluate((audio) => {
+    audio.currentTime = 3.1;
+  });
+  await screen.waitFor({ state: 'hidden', timeout: 5000 });
+  await page.locator('audio').evaluate((audio) => {
+    audio.currentTime = 1;
+  });
+  await screen.waitFor({ state: 'visible', timeout: 5000 });
+  await page.uncheck('#titles');
+  await page.click('#sample');
+  await page.waitForSelector('audio[controls]');
+  await page.locator('audio').evaluate((audio) => audio.play());
+  assert.equal(await screen.count(), 0);
+  await page.click('button[type=button]');
   await page.goto('https://karaxml.test/');
+  await page.evaluate(opening);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(opening);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const baseline = await listeners('document');
   const fonts = await listeners('document.fonts');
   await page.evaluate(
@@ -681,7 +723,7 @@ try {
         }),
       );
       await page.route(
-        /^https:\/\/karaxml\.test\/lib\/karaxml\/(player|renderer|core)\/dist\/[a-z]+\.js$/,
+        /^https:\/\/karaxml\.test\/lib\/karaxml\/(player|renderer|core)\/dist\/[a-z0-9]+\.js$/,
         (route) =>
           route.fulfill({
             contentType: 'text/javascript',

@@ -1,0 +1,2 @@
+# Keep the executable shebang and body consistent when npm links the CLI.
+packages/cli/bin/karaxml.js text eol=lf
