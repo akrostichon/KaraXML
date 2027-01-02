@@ -1,0 +1,15 @@
+{
+  "name": "@karaxml/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.host.json --noEmit",
+    "build": "tsc && tsc -p tsconfig.host.json",
+    "start": "electron dist/main.js",
+    "test": "node --test *.test.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.3"
+  }
+}

@@ -47,3 +47,15 @@ test('apps cannot import the Node CLI', async () => {
   const [result] = await eslint.lintText("import '@karaxml/cli'", { filePath: 'apps/demo/src/demo.ts' });
   assert.equal(result.messages[0]?.ruleId, 'architecture/import');
 });
+
+test('only the desktop entry imports Electron and reads bundled files', async () => {
+  for (const name of ['electron', 'node:fs/promises']) {
+    for (const entry of ['main', 'renderer']) {
+      const [result] = await eslint.lintText(`import '${name}'`, { filePath: `apps/editor/src/${entry}.ts` });
+      assert.deepEqual(
+        result.messages.map((m) => m.ruleId),
+        entry === 'main' ? [] : ['architecture/import'],
+      );
+    }
+  }
+});

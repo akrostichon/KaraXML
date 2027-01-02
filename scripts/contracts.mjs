@@ -11,6 +11,7 @@ const allowed = {
   cli: ['converter', 'core'],
 };
 function permits(file, spec) {
+  if (file === 'apps/editor/src/main.ts' && ['electron', 'node:fs/promises'].includes(spec)) return true;
   const [group, owner] = file.split('/');
   const node = (group === 'packages' && owner === 'cli') || file === 'packages/core/src/node.ts';
   if (isBuiltin(spec)) return node;
@@ -20,6 +21,7 @@ function permits(file, spec) {
     ? posix.join(posix.dirname(file), spec)
     : spec.replace(/^@karaxml\//, 'packages/');
   const [root, target, ...parts] = path.split('/');
+  if (path === 'apps/editor/src/main.ts' || path === 'apps/editor/src/main.js') return false;
   if (root === group && owner === target && spec.startsWith('.')) {
     if (owner === 'core' && /^(src|dist)\/(node|browser)(\.|$)/.test(parts.join('/'))) return false;
     return parts[0] === 'src';
